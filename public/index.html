@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="WORLDFANSX conecta creadores con sus comunidades.">
+  <title>WORLDFANSX — Conecta. Disfruta. Apoya.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span>WORLD</span>FANS<span class="x">X</span></a>
+    <nav><a href="#creadores">Creadores</a><a href="#como-funciona">Cómo funciona</a></nav>
+    <div class="nav-actions"><a class="login" href="#registro">Iniciar sesión</a><a class="button small" href="#registro">Crear cuenta</a></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> EL MUNDO DE LOS CREADORES</p>
+        <h1>Tu comunidad.<br><em>Tu contenido.</em><br>Tu mundo.</h1>
+        <p class="lead">Conecta con tus creadores favoritos y descubre contenido exclusivo en un solo lugar.</p>
+        <div class="hero-actions"><a class="button" href="#registro">Comenzar ahora</a><a class="text-link" href="#creadores">Explorar creadores <b>→</b></a></div>
+        <div class="trust"><span>85%</span> para creadores <i></i> Plataforma con visión global</div>
+      </div>
+      <div class="hero-art" aria-label="Diseño abstracto de WORLDFANSX">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="core"><b>WF<span>X</span></b><small>CREATOR COMMUNITY</small></div>
+        <div class="float-card card-top">CREA <strong>+</strong></div>
+        <div class="float-card card-bottom"><span class="live-dot"></span> TU COMUNIDAD TE ESPERA</div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div><strong>85%</strong><span>Participación del creador*</span></div>
+      <div><strong>USD</strong><span>Moneda operativa prevista</span></div>
+      <div><strong>Global</strong><span>Visión internacional</span></div>
+    </section>
+
+    <section class="section" id="como-funciona">
+      <p class="eyebrow">UNA NUEVA FORMA DE CONECTAR</p>
+      <h2>Un espacio para crear<br>y apoyar.</h2>
+      <div class="feature-grid">
+        <article><div class="number">01</div><h3>Descubre</h3><p>Encuentra perfiles y comunidades que conectan con tus intereses.</p></article>
+        <article><div class="number">02</div><h3>Conecta</h3><p>Sigue a tus creadores y participa en sus comunidades.</p></article>
+        <article><div class="number">03</div><h3>Apoya</h3><p>Accede a publicaciones y experiencias exclusivas.</p></article>
+      </div>
+    </section>
+
+    <section class="creator-cta" id="creadores">
+      <div><p class="eyebrow">PARA CREADORES</p><h2>Tu trabajo merece<br>nuevas oportunidades.</h2><p>Construye tu comunidad y monetiza tu contenido con herramientas pensadas para creadores.</p></div>
+      <a class="button light" href="#registro">Quiero ser creador</a>
+    </section>
+
+    <section class="section signup" id="registro">
+      <p class="eyebrow">FORMA PARTE</p><h2>El próximo capítulo<br>comienza contigo.</h2>
+      <p class="muted">El registro de esta versión inicial es demostrativo y está conectado al API local.</p>
+      <form id="register-form">
+        <label>Correo electrónico<input name="email" type="email" placeholder="tu@correo.com" required></label>
+        <label>Contraseña<input name="password" type="password" minlength="12" placeholder="Mínimo 12 caracteres" required></label>
+        <label>Tipo de cuenta<select name="role"><option value="fan">Fan</option><option value="creator">Creador</option></select></label>
+        <button class="button" type="submit">Crear cuenta</button>
+        <p id="form-message" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer><a class="brand" href="#"><span>WORLD</span>FANS<span class="x">X</span></a><p>CONECTA. DISFRUTA. APOYA.</p><small>© <span id="year"></span> WORLDFANSX. Todos los derechos reservados.</small></footer>
+</body>
+</html>
