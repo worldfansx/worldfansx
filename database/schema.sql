@@ -1,13 +1,31 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-CREATE TYPE account_role AS ENUM ('fan', 'creator', 'admin');
-CREATE TYPE account_status AS ENUM ('pending', 'active', 'suspended', 'closed');
-CREATE TYPE subscription_status AS ENUM ('incomplete', 'active', 'past_due', 'canceled', 'expired');
-CREATE TYPE post_visibility AS ENUM ('public', 'subscribers', 'pay_per_view');
-CREATE TYPE transaction_status AS ENUM ('pending', 'succeeded', 'failed', 'refunded', 'disputed');
-CREATE TYPE payout_status AS ENUM ('requested', 'under_review', 'approved', 'paid', 'rejected');
+DO $$ BEGIN
+  CREATE TYPE account_role AS ENUM ('fan', 'creator', 'admin');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+  CREATE TYPE account_status AS ENUM ('pending', 'active', 'suspended', 'closed');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+  CREATE TYPE subscription_status AS ENUM ('incomplete', 'active', 'past_due', 'canceled', 'expired');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+  CREATE TYPE post_visibility AS ENUM ('public', 'subscribers', 'pay_per_view');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+  CREATE TYPE transaction_status AS ENUM ('pending', 'succeeded', 'failed', 'refunded', 'disputed');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+  CREATE TYPE payout_status AS ENUM ('requested', 'under_review', 'approved', 'paid', 'rejected');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email VARCHAR(255) NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
@@ -18,7 +36,7 @@ CREATE TABLE users (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE creator_profiles (
+CREATE TABLE IF NOT EXISTS creator_profiles (
   user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   username VARCHAR(40) NOT NULL UNIQUE,
   display_name VARCHAR(80) NOT NULL,
@@ -32,7 +50,7 @@ CREATE TABLE creator_profiles (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE subscriptions (
+CREATE TABLE IF NOT EXISTS subscriptions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   fan_id UUID NOT NULL REFERENCES users(id),
   creator_id UUID NOT NULL REFERENCES users(id),
@@ -46,7 +64,7 @@ CREATE TABLE subscriptions (
   UNIQUE (fan_id, creator_id)
 );
 
-CREATE TABLE posts (
+CREATE TABLE IF NOT EXISTS posts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   creator_id UUID NOT NULL REFERENCES users(id),
   caption TEXT,
@@ -57,7 +75,7 @@ CREATE TABLE posts (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE transactions (
+CREATE TABLE IF NOT EXISTS transactions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id),
   creator_id UUID REFERENCES users(id),
@@ -72,7 +90,7 @@ CREATE TABLE transactions (
   CHECK (platform_fee_cents + creator_share_cents = gross_cents)
 );
 
-CREATE TABLE payouts (
+CREATE TABLE IF NOT EXISTS payouts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   creator_id UUID NOT NULL REFERENCES users(id),
   amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
@@ -84,7 +102,7 @@ CREATE TABLE payouts (
   paid_at TIMESTAMPTZ
 );
 
-CREATE TABLE reports (
+CREATE TABLE IF NOT EXISTS reports (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   reporter_id UUID NOT NULL REFERENCES users(id),
   post_id UUID REFERENCES posts(id),
@@ -95,8 +113,8 @@ CREATE TABLE reports (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_users_role_status ON users(role, status);
-CREATE INDEX idx_posts_creator_published ON posts(creator_id, published_at DESC);
-CREATE INDEX idx_subscriptions_creator_status ON subscriptions(creator_id, status);
-CREATE INDEX idx_transactions_created ON transactions(created_at DESC);
-CREATE INDEX idx_payouts_creator_status ON payouts(creator_id, status);
+CREATE INDEX IF NOT EXISTS idx_users_role_status ON users(role, status);
+CREATE INDEX IF NOT EXISTS idx_posts_creator_published ON posts(creator_id, published_at DESC);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_creator_status ON subscriptions(creator_id, status);
+CREATE INDEX IF NOT EXISTS idx_transactions_created ON transactions(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_payouts_creator_status ON payouts(creator_id, status);
