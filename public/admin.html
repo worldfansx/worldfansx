@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>WORLDFANSX · Panel de control</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span>WORLDFANS</span><span class="x">X</span> <small>Admin</small></a>
+    <div class="nav-actions"><span id="who"></span><button id="logout" class="button small" hidden>Salir</button></div>
+  </header>
+
+  <main class="admin">
+    <section id="login-box" class="card narrow">
+      <h2>Acceso administrador</h2>
+      <form id="login-form">
+        <label>Correo <input type="email" id="email" autocomplete="username" required></label>
+        <label>Contraseña <input type="password" id="password" autocomplete="current-password" required></label>
+        <button class="button" type="submit">Entrar</button>
+        <p id="login-msg" class="msg"></p>
+      </form>
+    </section>
+
+    <section id="dash" hidden>
+      <div id="stats" class="grid"></div>
+
+      <div class="card">
+        <div class="row">
+          <h2>Usuarios</h2>
+          <input id="search" type="search" placeholder="Buscar por correo...">
+        </div>
+        <p id="users-msg" class="msg"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Correo</th><th>Rol</th><th>Estado</th><th>Creado</th><th>Acción</th></tr></thead>
+            <tbody id="users"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/admin.js"></script>
+</body>
+</html>

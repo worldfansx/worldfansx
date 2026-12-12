@@ -1,0 +1,23 @@
+.admin{max-width:1100px;margin:0 auto;padding:36px 5% 80px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:24px;margin-top:20px}
+.card.narrow{max-width:420px;margin:60px auto}
+.card h2{margin:0 0 16px;font-size:20px}
+.card form{display:grid;gap:14px}
+.card label{display:grid;gap:7px;font-size:12px;color:#bbb}
+.card input{width:100%;padding:12px;background:#0d0d0d;border:1px solid #393939;border-radius:5px;color:#fff;font:13px Inter,Arial}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+.stat strong{display:block;font-size:26px}
+.stat span{font-size:11px;color:#999}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.row input{max-width:280px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:#999;font-size:11px;font-weight:600}
+select{background:#0d0d0d;color:#fff;border:1px solid #393939;border-radius:5px;padding:6px}
+.msg{font-size:12px;color:#ff7884;min-height:16px;margin:6px 0 0}
+.badge{padding:2px 8px;border-radius:10px;font-size:11px;background:#2a2a2a}
+.badge.active{background:#12351f;color:#6fe39a}
+.badge.suspended,.badge.closed{background:#3a1218;color:#ff7884}
+.brand small{font-size:11px;color:#999;font-weight:600;letter-spacing:1px;margin-left:6px}
