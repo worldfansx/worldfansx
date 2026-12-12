@@ -6,6 +6,8 @@ const cors = require("cors");
 const path = require("path");
 const authRoutes = require("./authentication");
 const db = require("./database");
+const adminRoutes = require("./admin");
+const bootstrapAdmin = require("./bootstrap-admin");
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -44,10 +46,14 @@ app.get("/api/health/db", async (_req, res) => {
   }
 });
 app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error(err.message);
   res.status(500).json({ error: "Ocurrió un error interno." });
 });
 
-app.listen(port, () => console.log(`WORLDFANSX running on port ${port}`));
+app.listen(port, () => {
+  console.log(`WORLDFANSX running on port ${port}`);
+  bootstrapAdmin();
+});
