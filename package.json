@@ -5,9 +5,10 @@
   "description": "Starter MVP for the WORLDFANSX creator subscription platform",
   "main": "server/server.js",
   "scripts": {
-    "start": "node server/server.js",
+    "start": "node server/migrate.js && node server/server.js",
     "dev": "nodemon server/server.js",
-    "db:migrate": "node server/migrate.js"
+    "db:migrate": "node server/migrate.js",
+    "admin:create": "node server/create-admin.js"
   },
   "engines": {
     "node": ">=20"
