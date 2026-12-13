@@ -197,4 +197,46 @@ router.patch("/reports/:id/status", express.json({ limit: "5kb" }), async (req, 
   }
 });
 
+
+const SUPPORT_STATUSES = ["open","in_progress","answered","resolved","closed"];
+router.get("/support/tickets", async (req,res,next) => {
+  try {
+    const limit=Math.min(Math.max(parseInt(req.query.limit,10)||100,1),200);
+    const status=String(req.query.status||"");
+    if(status&&!SUPPORT_STATUSES.includes(status))return res.status(400).json({error:"Filtro de estado no válido."});
+    const {rows}=await db.query(
+      `SELECT t.id,t.category,t.subject,t.message,t.status,t.staff_reply,t.replied_at,t.created_at,t.updated_at,
+              u.email AS user_email,u.role AS user_role
+       FROM support_tickets t JOIN users u ON u.id=t.user_id
+       WHERE ($1='' OR t.status=$1)
+       ORDER BY CASE WHEN t.status='open' THEN 0 WHEN t.status='in_progress' THEN 1 ELSE 2 END,t.created_at ASC
+       LIMIT $2`,
+      [status,limit]
+    );
+    res.json({tickets:rows});
+  } catch(err){next(err);}
+});
+
+router.patch("/support/tickets/:id", express.json({limit:"10kb"}), async (req,res,next) => {
+  try {
+    const status=String(req.body.status||"");
+    const reply=String(req.body.reply||"").trim();
+    if(!SUPPORT_STATUSES.includes(status))return res.status(400).json({error:"Estado de solicitud no válido."});
+    if(reply.length>4000)return res.status(400).json({error:"La respuesta no puede superar 4,000 caracteres."});
+    if(status==="answered"&&!reply)return res.status(400).json({error:"Escribe una respuesta antes de marcarla como respondida."});
+    const {rows}=await db.query(
+      `UPDATE support_tickets SET status=$1,
+         staff_reply=CASE WHEN $2<>'' THEN $2 ELSE staff_reply END,
+         replied_at=CASE WHEN $2<>'' THEN NOW() ELSE replied_at END,
+         updated_at=NOW()
+       WHERE id=$3
+       RETURNING id,status,staff_reply,replied_at,updated_at`,
+      [status,reply,req.params.id]
+    );
+    if(!rows[0])return res.status(404).json({error:"Solicitud de soporte no encontrada."});
+    console.log("AUDIT admin="+req.admin.email+" updated support ticket="+rows[0].id+" status="+status);
+    res.json({ticket:rows[0]});
+  } catch(err){if(err.code==="22P02")return res.status(400).json({error:"ID de solicitud no válido."});next(err);}
+});
+
 module.exports = router;
