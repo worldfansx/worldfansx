@@ -40,6 +40,7 @@
       $("who").textContent = m.email;
       loadStats();
       loadUsers();
+      loadReports();
     }).catch(function () { logout(false); });
   }
 
@@ -94,6 +95,35 @@
     }).catch(function (e) { $("users-msg").textContent = e.message; });
   }
 
+
+  function loadReports() {
+    api("/api/admin/reports").then(function (d) {
+      var tb = $("reports"); tb.textContent = "";
+      $("reports-msg").textContent = d.reports.length ? "" : "Todavía no hay reportes.";
+      d.reports.forEach(function (r) {
+        var tr = document.createElement("tr");
+        tr.appendChild(el("td", r.reporter_email || "Cuenta eliminada"));
+        tr.appendChild(el("td", r.reported_email || (r.post_id ? "Publicación" : "—")));
+        tr.appendChild(el("td", r.reason));
+        tr.appendChild(el("td", r.details || "—", "report-detail"));
+        tr.appendChild(el("td", new Date(r.created_at).toLocaleDateString()));
+        var act = el("td");
+        var sel = document.createElement("select");
+        [["open","Abierto"],["reviewing","En revisión"],["resolved","Resuelto"],["dismissed","Descartado"]].forEach(function (item) {
+          var o = el("option", item[1]); o.value = item[0]; o.selected = item[0] === r.status; sel.appendChild(o);
+        });
+        sel.addEventListener("change", function () {
+          var previous = r.status;
+          api("/api/admin/reports/" + r.id + "/status", {
+            method: "PATCH", body: JSON.stringify({ status: sel.value })
+          }).then(function () { loadReports(); loadStats(); })
+            .catch(function (e) { $("reports-msg").textContent = e.message; sel.value = previous; });
+        });
+        act.appendChild(sel); tr.appendChild(act); tb.appendChild(tr);
+      });
+    }).catch(function (e) { $("reports-msg").textContent = e.message; });
+  }
+
   $("login-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     $("login-msg").textContent = "Iniciando sesión...";
@@ -113,5 +143,6 @@
   var timer;
   $("search").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(loadUsers, 300); });
   $("logout").addEventListener("click", function () { logout(true); });
+  $("refresh-reports").addEventListener("click", loadReports);
   showDash();
 })();
