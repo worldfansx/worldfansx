@@ -17,7 +17,7 @@ function showSession(user) {
     if (user) {
       const accountLink = document.createElement("a");
       accountLink.className = "login";
-      accountLink.href = user.role === "admin" ? "/admin.html" : "/cuenta.html";
+      accountLink.href = user.role === "admin" ? "/admin.html" : user.role === "creator" ? "/cuenta.html" : "/inicio.html";
       accountLink.textContent = user.role === "admin" ? "Administración" : "Mi cuenta";
       navActions.appendChild(accountLink);
       const status = document.createElement("span");
@@ -39,7 +39,7 @@ function showSession(user) {
 }
 
 function goToUserArea(user) {
-  const destination = user && user.role === "admin" ? "/admin.html" : "/cuenta.html";
+  const destination = user && user.role === "admin" ? "/admin.html" : user && user.role === "creator" ? "/cuenta.html" : "/inicio.html";
   // Tras autenticarse, abrir directamente el espacio correspondiente al rol.
   window.location.assign(destination);
 }
