@@ -6,8 +6,8 @@
 <title>WORLDFANSX — Conecta. Disfruta. Apoya.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css?v=20261213-singlelogin">
-<script src="/app.js?v=20261213-globalfans" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css?v=20261213-loginfirst">
+<script src="/app.js?v=20261213-loginfirst" defer></script>
 </head>
 <body class="home-page">
 <header class="topbar home-topbar">
@@ -18,6 +18,12 @@
 <button id="mobile-menu-button" class="mobile-menu-button" aria-label="Abrir menú" aria-expanded="false">☰</button>
 </header>
 <main>
+<section class="auth-area" id="acceso">
+<section class="section signup auth-card" id="registro" hidden><p class="eyebrow">FORMA PARTE</p><h2>Tu mundo comienza aquí.</h2><p class="muted">Crea tu cuenta gratis y descubre WORLDFANSX.</p><p class="auth-legal">Al continuar, aceptas nuestros términos y confirmas que tienes al menos 18 años.</p><button class="auth-switch" type="button" data-auth-switch="login">¿Ya tienes cuenta? Inicia sesión</button>
+<form id="register-form"><label>Correo electrónico<input name="email" type="email" placeholder="tu@correo.com" required></label><label>Contraseña<input name="password" type="password" minlength="12" placeholder="Mínimo 12 caracteres" required></label><label>Tipo de cuenta<select name="role"><option value="fan">Fan</option></select></label><button class="button" type="submit">Crear cuenta gratis</button><p id="form-message" role="status"></p></form></section>
+<section class="section signup auth-card" id="iniciar-sesion"><p class="eyebrow">BIENVENIDO DE NUEVO</p><h2>Inicia sesión.</h2><p class="muted">Entra a tu espacio personal con tu correo y contraseña.</p><button class="auth-switch" type="button" data-auth-switch="register">¿No tienes cuenta? Créala aquí</button>
+<form id="login-form"><label>Correo electrónico<input id="login-email" name="email" type="email" autocomplete="username" placeholder="tu@correo.com" required></label><label>Contraseña<input id="login-password" name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">Iniciar sesión</button><p id="login-message" class="auth-message" role="status"></p></form><p class="auth-legal">Al iniciar sesión, aceptas nuestros términos y confirmas que tienes al menos 18 años.</p><p id="session-state" class="auth-message" role="status"></p><button id="logout-button" class="button small" type="button" hidden>Cerrar sesión</button></section>
+</section>
 <section class="showcase-hero">
 <div class="showcase-copy">
 <p class="eyebrow"><span></span> EL MUNDO DE LOS CREADORES</p>
@@ -45,12 +51,7 @@
 </section>
 <section class="join-banner"><div><p class="eyebrow">TU COMUNIDAD TE ESPERA</p><h2>Únete a <span>WORLDFANSX</span></h2><p>Empieza hoy y forma parte de una comunidad global de creadores y fans.</p><a class="button" href="#registro">Registrarse ahora →</a></div><div class="join-globe">◎</div></section>
 <section class="trust-strip"><div><b>♢</b><span><strong>Tu privacidad</strong><small>Tu espacio, tus decisiones</small></span></div><div><b>ϟ</b><span><strong>Acceso global</strong><small>Desde donde estés</small></span></div><div><b>♧</b><span><strong>Comunidad</strong><small>Creadores y fans</small></span></div><div><b>♛</b><span><strong>Para creadores</strong><small>Herramientas para crecer</small></span></div></section>
-<section class="auth-area" id="acceso">
-<section class="section signup auth-card" id="registro"><p class="eyebrow">FORMA PARTE</p><h2>Tu mundo comienza aquí.</h2><p class="muted">Crea tu cuenta gratis y descubre WORLDFANSX.</p><p class="auth-legal">Al continuar, aceptas nuestros términos y confirmas que tienes al menos 18 años.</p><button class="auth-switch" type="button" data-auth-switch="login">¿Ya tienes cuenta? Inicia sesión</button>
-<form id="register-form"><label>Correo electrónico<input name="email" type="email" placeholder="tu@correo.com" required></label><label>Contraseña<input name="password" type="password" minlength="12" placeholder="Mínimo 12 caracteres" required></label><label>Tipo de cuenta<select name="role"><option value="fan">Fan</option></select></label><button class="button" type="submit">Crear cuenta gratis</button><p id="form-message" role="status"></p></form></section>
-<section class="section signup auth-card" id="iniciar-sesion" hidden><p class="eyebrow">BIENVENIDO DE NUEVO</p><h2>Inicia sesión.</h2><p class="muted">Entra a tu espacio personal con tu correo y contraseña.</p><button class="auth-switch" type="button" data-auth-switch="register">¿No tienes cuenta? Créala aquí</button>
-<form id="login-form"><label>Correo electrónico<input id="login-email" name="email" type="email" autocomplete="username" placeholder="tu@correo.com" required></label><label>Contraseña<input id="login-password" name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">Iniciar sesión</button><p id="login-message" class="auth-message" role="status"></p></form><p class="auth-legal">Al iniciar sesión, aceptas nuestros términos y confirmas que tienes al menos 18 años.</p><p id="session-state" class="auth-message" role="status"></p><button id="logout-button" class="button small" type="button" hidden>Cerrar sesión</button></section>
-</section>
+
 </main>
 <footer class="home-footer"><a class="brand" href="/"><span class="brand-crown">♛</span><span>WORLD</span>FANS<span class="x">X</span></a><p>CONECTA. DISFRUTA. APOYA.</p><small>© <span id="year"></span> WORLDFANSX. Todos los derechos reservados.</small></footer>
 </body></html>
