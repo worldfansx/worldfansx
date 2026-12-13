@@ -20,7 +20,7 @@ async function requireCreator(req, res, next) {
     if (!token) return res.status(401).json({ error: "Inicia sesión para continuar." });
     const payload = jwt.verify(token, process.env.JWT_SECRET, { issuer: "worldfansx" });
     const { rows } = await db.query(
-      "SELECT id, email, role, status FROM users WHERE id = $1",
+      "SELECT id, email, role, status, avatar_url FROM users WHERE id = $1",
       [payload.sub]
     );
     const user = rows[0];
@@ -101,7 +101,7 @@ router.get("/me", async (req, res, next) => {
     if (!token) return res.status(401).json({ error: "No hay una sesión activa." });
     const payload = jwt.verify(token, process.env.JWT_SECRET, { issuer: "worldfansx" });
     const { rows } = await db.query(
-      "SELECT id, email, role, status FROM users WHERE id = $1",
+      "SELECT id, email, role, status, avatar_url FROM users WHERE id = $1",
       [payload.sub]
     );
     const user = rows[0];
