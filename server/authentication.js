@@ -118,6 +118,56 @@ router.get("/me", async (req, res, next) => {
   }
 });
 
+
+// Permite que un fan active voluntariamente su cuenta como creador.
+router.post("/creator/activate", async (req, res, next) => {
+  const token = getSessionToken(req);
+  if (!token) return res.status(401).json({ error: "Inicia sesión para continuar." });
+  let payload;
+  try {
+    payload = jwt.verify(token, process.env.JWT_SECRET, { issuer: "worldfansx" });
+  } catch (err) {
+    if (err.name === "JsonWebTokenError" || err.name === "TokenExpiredError") {
+      clearSessionCookie(res);
+      return res.status(401).json({ error: "Tu sesión venció. Inicia sesión otra vez." });
+    }
+    return next(err);
+  }
+  const client = await db.pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await client.query("SELECT id, email, role, status FROM users WHERE id = $1 FOR UPDATE", [payload.sub]);
+    const user = result.rows[0];
+    if (!user || user.status !== "active") {
+      await client.query("ROLLBACK");
+      return res.status(403).json({ error: "Tu cuenta no está activa." });
+    }
+    if (user.role === "admin") {
+      await client.query("ROLLBACK");
+      return res.status(403).json({ error: "Las cuentas administrativas no pueden cambiar de rol." });
+    }
+    if (user.role === "fan") {
+      await client.query("UPDATE users SET role = $1, updated_at = NOW() WHERE id = $2", ["creator", user.id]);
+    }
+    const base = user.email.split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 24) || "creador";
+    const username = base + "_" + user.id.replace(/-/g, "").slice(0, 10);
+    await client.query(
+      "INSERT INTO creator_profiles (user_id, username, display_name) VALUES ($1, $2, $3) ON CONFLICT (user_id) DO NOTHING",
+      [user.id, username, base]
+    );
+    await client.query("COMMIT");
+    return res.json({
+      message: "¡Ya eres creador! Tu panel está listo para configurar tu perfil.",
+      user: { id: user.id, email: user.email, role: "creator", status: user.status }
+    });
+  } catch (err) {
+    await client.query("ROLLBACK");
+    return next(err);
+  } finally {
+    client.release();
+  }
+});
+
 // Perfil de creador: se crea automáticamente la primera vez que se consulta.
 router.get("/creator/profile", requireCreator, async (req, res, next) => {
   try {
