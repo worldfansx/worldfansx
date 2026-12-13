@@ -41,6 +41,7 @@
       loadStats();
       loadUsers();
       loadReports();
+      loadApplications();
     }).catch(function () { logout(false); });
   }
 
@@ -120,6 +121,21 @@
   }
 
 
+
+  function loadApplications() {
+    api("/api/admin/creator-applications").then(function(d){
+      var tb=$("applications");tb.textContent="";
+      $("applications-msg").textContent=d.applications.length?"":"No hay solicitudes pendientes.";
+      d.applications.forEach(function(a){
+        var tr=document.createElement("tr");
+        tr.appendChild(el("td",a.email));tr.appendChild(el("td",a.province));tr.appendChild(el("td",a.municipality));tr.appendChild(el("td","República Dominicana"));tr.appendChild(el("td",new Date(a.created_at).toLocaleDateString()));
+        var cell=el("td");var approve=el("button","Aprobar","button small");var reject=el("button","Rechazar","button small secondary");
+        function review(decision){if(!confirm((decision==="approved"?"¿Aprobar":"¿Rechazar")+" la solicitud de "+a.email+"?"))return;approve.disabled=true;reject.disabled=true;api("/api/admin/creator-applications/"+a.id+"/review",{method:"PATCH",body:JSON.stringify({decision:decision})}).then(function(){loadApplications();loadUsers();loadStats();}).catch(function(e){$("applications-msg").textContent=e.message;approve.disabled=false;reject.disabled=false;});}
+        approve.addEventListener("click",function(){review("approved");});reject.addEventListener("click",function(){review("rejected");});cell.append(approve,reject);tr.appendChild(cell);tb.appendChild(tr);
+      });
+    }).catch(function(e){$("applications-msg").textContent=e.message;});
+  }
+
   function loadReports() {
     api("/api/admin/reports").then(function (d) {
       var tb = $("reports"); tb.textContent = "";
@@ -168,5 +184,6 @@
   $("search").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(loadUsers, 300); });
   $("logout").addEventListener("click", function () { logout(true); });
   $("refresh-reports").addEventListener("click", loadReports);
+  $("refresh-applications").addEventListener("click", loadApplications);
   showDash();
 })();
