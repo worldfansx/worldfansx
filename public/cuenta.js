@@ -26,7 +26,8 @@
         $("creator-display-name").value = data.profile.display_name || "";
         $("creator-username").value = data.profile.username || "";
         $("creator-bio").value = data.profile.bio || "";
-        var publicLink = $("creator-public-link");\n        publicLink.href = "/creador.html?u=" + encodeURIComponent(data.profile.username);
+        var publicLink = $("creator-public-link");
+        publicLink.href = "/creador.html?u=" + encodeURIComponent(data.profile.username);
         publicLink.hidden = false;
       })
       .catch(function (error) { $("creator-profile-message").textContent = error.message; });
