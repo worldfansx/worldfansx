@@ -1,6 +1,8 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { OAuth2Client } = require("google-auth-library");
+const googleClient = new OAuth2Client();
 const db = require("./database");
 const { getSessionToken, setSessionCookie, clearSessionCookie } = require("./session");
 
@@ -36,6 +38,62 @@ async function requireCreator(req, res, next) {
     next(err);
   }
 }
+
+
+router.get("/google/config", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ clientId: process.env.GOOGLE_CLIENT_ID || null });
+});
+
+router.post("/google", async (req, res, next) => {
+  const credential = String(req.body.credential || "");
+  if (!credential || !process.env.GOOGLE_CLIENT_ID) {
+    return res.status(503).json({ error: "El acceso con Google todavía no está configurado." });
+  }
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({ idToken: credential, audience: process.env.GOOGLE_CLIENT_ID });
+    payload = ticket.getPayload();
+  } catch (_err) {
+    return res.status(401).json({ error: "No se pudo verificar tu cuenta de Google. Intenta otra vez." });
+  }
+  if (!payload || !payload.sub || !payload.email || payload.email_verified !== true) {
+    return res.status(401).json({ error: "Google no confirmó que el correo sea válido." });
+  }
+  const email = String(payload.email).trim().toLowerCase();
+  const client = await db.pool.connect();
+  try {
+    await client.query("BEGIN");
+    let result = await client.query("SELECT id, email, role, status, google_sub FROM users WHERE google_sub = $1 FOR UPDATE", [payload.sub]);
+    let user = result.rows[0];
+    if (!user) {
+      result = await client.query("SELECT id, email, role, status, google_sub FROM users WHERE email = $1 FOR UPDATE", [email]);
+      user = result.rows[0];
+      if (user && user.google_sub && user.google_sub !== payload.sub) {
+        await client.query("ROLLBACK");
+        return res.status(409).json({ error: "Este correo ya está vinculado a otra cuenta de Google." });
+      }
+      if (user) {
+        await client.query("UPDATE users SET google_sub = $1, email_verified_at = COALESCE(email_verified_at, NOW()), updated_at = NOW() WHERE id = $2", [payload.sub, user.id]);
+      } else {
+        result = await client.query("INSERT INTO users (email, password_hash, role, status, email_verified_at, google_sub) VALUES ($1, NULL, 'fan', 'active', NOW(), $2) RETURNING id, email, role, status", [email, payload.sub]);
+        user = result.rows[0];
+      }
+    }
+    if (user.status === "suspended" || user.status === "closed") {
+      await client.query("ROLLBACK");
+      return res.status(403).json({ error: "La cuenta no está disponible." });
+    }
+    await client.query("COMMIT");
+    setSessionCookie(res, createToken(user));
+    return res.json({ message: "Sesión iniciada con Google.", user: { id: user.id, email: user.email, role: user.role, status: user.status } });
+  } catch (err) {
+    await client.query("ROLLBACK");
+    return next(err);
+  } finally {
+    client.release();
+  }
+});
 
 router.post("/register", async (req, res, next) => {
   try {
@@ -79,7 +137,7 @@ router.post("/login", async (req, res, next) => {
       [email]
     );
     const user = result.rows[0];
-    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+    if (!user || !user.password_hash || !(await bcrypt.compare(password, user.password_hash))) {
       return res.status(401).json({ error: "Correo o contraseña incorrectos." });
     }
     if (user.status === "suspended" || user.status === "closed") {
