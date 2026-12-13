@@ -38,6 +38,27 @@ async function requireCreator(req, res, next) {
 }
 
 
+async function requireSupportUser(req, res, next) {
+  try {
+    const token = getSessionToken(req);
+    if (!token) return res.status(401).json({ error: "Inicia sesión para contactar con soporte." });
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { issuer: "worldfansx" });
+    const { rows } = await db.query("SELECT id, role, status FROM users WHERE id=$1", [payload.sub]);
+    const user = rows[0];
+    if (!user || user.status !== "active" || !["fan","creator"].includes(user.role)) {
+      return res.status(403).json({ error: "Tu cuenta no puede abrir solicitudes de soporte." });
+    }
+    req.user = user;
+    next();
+  } catch (err) {
+    if (err.name === "JsonWebTokenError" || err.name === "TokenExpiredError") {
+      clearSessionCookie(res);
+      return res.status(401).json({ error: "Tu sesión venció. Inicia sesión otra vez." });
+    }
+    next(err);
+  }
+}
+
 async function requireFan(req, res, next) {
   try {
     const token = getSessionToken(req);
@@ -321,6 +342,35 @@ router.delete("/favorites/:username", requireFan, async (req, res, next) => {
       [req.user.id, username]
     );
     res.json({ ok: true, saved: false, username });
+  } catch (err) { next(err); }
+});
+
+
+/* Centro de soporte: cada usuario solo puede consultar sus propios casos. */
+router.get("/support/tickets", requireSupportUser, async (req, res, next) => {
+  try {
+    const { rows } = await db.query(
+      "SELECT id,category,subject,message,status,staff_reply,replied_at,created_at,updated_at FROM support_tickets WHERE user_id=$1 ORDER BY created_at DESC LIMIT 50",
+      [req.user.id]
+    );
+    res.json({ tickets: rows });
+  } catch (err) { next(err); }
+});
+
+router.post("/support/tickets", requireSupportUser, async (req, res, next) => {
+  try {
+    const categories = ["account","login","profile","posts","payments","security","other"];
+    const category = String(req.body.category || "other").trim();
+    const subject = String(req.body.subject || "").trim();
+    const message = String(req.body.message || "").trim();
+    if (!categories.includes(category)) return res.status(400).json({ error: "Selecciona una categoría válida." });
+    if (subject.length < 4 || subject.length > 120) return res.status(400).json({ error: "El asunto debe tener entre 4 y 120 caracteres." });
+    if (message.length < 10 || message.length > 4000) return res.status(400).json({ error: "Describe el problema con entre 10 y 4,000 caracteres." });
+    const { rows } = await db.query(
+      "INSERT INTO support_tickets (user_id,category,subject,message) VALUES ($1,$2,$3,$4) RETURNING id,category,subject,message,status,created_at",
+      [req.user.id,category,subject,message]
+    );
+    res.status(201).json({ ticket: rows[0], message: "Tu solicitud fue enviada. Puedes consultar su estado en esta sección." });
   } catch (err) { next(err); }
 });
 
