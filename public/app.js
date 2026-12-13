@@ -24,7 +24,7 @@ function goToUserArea(user, messageElement) {
     link.style.textDecoration = "underline";
     messageElement.appendChild(link);
   }
-  window.location.href = destination;
+  window.location.replace(destination);
 }
 
 async function requestAuth(path, body) {
@@ -89,6 +89,7 @@ async function restoreSession() {
     if (!response.ok) return showSession(null);
     const result = await response.json();
     showSession(result.user);
+    if (result.user) window.location.replace(result.user.role === "admin" ? "/admin.html" : "/cuenta.html");
   } catch (_error) {
     showSession(null);
   }
@@ -131,4 +132,21 @@ restoreSession();
   var timer;search&&search.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(function(){load(search.value.trim());},280);});
   var toggle=document.getElementById("mobile-menu-button"),header=document.querySelector(".home-topbar");
   toggle&&toggle.addEventListener("click",function(){var open=header.classList.toggle("menu-open");toggle.setAttribute("aria-expanded",String(open));});
+})();
+
+/* Alterna registro e inicio de sesión dentro del mismo panel. */
+(function(){
+  var register=document.getElementById("registro");
+  var login=document.getElementById("iniciar-sesion");
+  document.querySelectorAll("[data-auth-switch]").forEach(function(button){
+    button.addEventListener("click",function(){
+      var showLogin=button.getAttribute("data-auth-switch")==="login";
+      if(register)register.hidden=showLogin;
+      if(login)login.hidden=!showLogin;
+      if(showLogin){history.replaceState(null,"","#iniciar-sesion");document.getElementById("login-email")?.focus();}
+      else{history.replaceState(null,"","#registro");document.querySelector('#register-form input[name="email"]')?.focus();}
+    });
+  });
+  if(location.hash==="#iniciar-sesion"&&register&&login){register.hidden=true;login.hidden=false;}
+  if(location.hash==="#registro"&&register&&login){register.hidden=false;login.hidden=true;}
 })();
