@@ -22,3 +22,6 @@
 .creator-editor{box-shadow:0 20px 55px rgba(0,0,0,.18)}
 .dashboard-bottom{padding:25px;border:1px solid var(--line);border-radius:12px;background:rgba(20,25,29,.55)}
 @media(max-width:650px){.dashboard-heading h1{font-size:clamp(38px,11vw,46px)}.account-card{padding:22px 18px}.dashboard-tile{min-height:160px}.dashboard-bottom{padding:22px 16px}}
+
+.account-card-top{flex-wrap:wrap}.account-avatar{overflow:hidden;background-position:center;background-size:cover;background-repeat:no-repeat}.avatar-tools{display:grid;gap:6px;justify-items:start}.avatar-tools .button{cursor:pointer}.avatar-tools small,.avatar-tools p{margin:0;color:#9fa8ae;font-size:10px}.avatar-tools p{color:#a9d7b4;min-height:14px}
+@media(max-width:480px){.avatar-tools{width:100%;margin-left:75px}}
