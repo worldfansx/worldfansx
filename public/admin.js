@@ -47,18 +47,42 @@
   function loadStats() {
     api("/api/admin/stats").then(function (s) {
       var items = [
-        ["Usuarios", s.users], ["Suscripciones activas", s.activeSubscriptions],
-        ["Publicaciones", s.posts], ["Reportes abiertos", s.openReports],
-        ["Pagos pendientes", s.pendingPayouts], ["Ingresos brutos", money(s.grossCents)],
-        ["Comisión plataforma", money(s.platformFeeCents)],
-        ["Fans / Creadores", (s.usersByRole.fan || 0) + " / " + (s.usersByRole.creator || 0)]
+        ["♙","Usuarios totales",s.users,"Cuentas registradas"],
+        ["♛","Creadores",s.usersByRole.creator || 0,"Perfiles de creador"],
+        ["♡","Suscripciones activas",s.activeSubscriptions,"Suscripciones registradas"],
+        ["▤","Ventas registradas",money(s.grossCents),"Pagos completados"],
+        ["▣","Publicaciones",s.posts,"Contenido publicado"],
+        ["⚑","Reportes abiertos",s.openReports,"Pendientes de revisión"],
+        ["⇧","Retiros pendientes",s.pendingPayouts,"Solicitudes pendientes"],
+        ["◆","Comisión plataforma",money(s.platformFeeCents),"Sobre pagos completados"]
       ];
       var box = $("stats"); box.textContent = "";
       items.forEach(function (i) {
-        var d = el("div", undefined, "stat");
-        d.appendChild(el("strong", String(i[1])));
-        d.appendChild(el("span", i[0]));
+        var d = el("article", undefined, "admin-stat");
+        d.appendChild(el("span", i[0], "stat-icon"));
+        d.appendChild(el("strong", String(i[2])));
+        d.appendChild(el("small", i[1] + " · " + i[3]));
         box.appendChild(d);
+      });
+      var activity = [
+        ["Fans",s.usersByRole.fan || 0],
+        ["Creadores",s.usersByRole.creator || 0],
+        ["Suscripciones",s.activeSubscriptions],
+        ["Publicaciones",s.posts]
+      ];
+      var max = Math.max.apply(null,activity.map(function(x){return x[1];}).concat([1]));
+      var chart = $("activity-chart"); chart.textContent = "";
+      activity.forEach(function(item){
+        var row=el("div",undefined,"chart-row");
+        row.appendChild(el("label",item[0]));
+        var track=el("div",undefined,"chart-track");
+        var fill=el("div",undefined,"chart-fill");
+        fill.style.width=(item[1] ? Math.max(2,(item[1]/max)*100) : 0)+"%";
+        track.appendChild(fill);row.appendChild(track);row.appendChild(el("strong",String(item[1])));chart.appendChild(row);
+      });
+      var attention=$("attention-list");attention.textContent="";
+      [[ "Reportes por revisar",s.openReports ],["Retiros pendientes",s.pendingPayouts],["Cuentas suspendidas",s.usersByStatus.suspended || 0]].forEach(function(item){
+        var row=el("div",undefined,"attention-item");row.appendChild(el("span",item[0]));row.appendChild(el("strong",String(item[1])));attention.appendChild(row);
       });
     }).catch(function (e) { $("users-msg").textContent = e.message; });
   }
