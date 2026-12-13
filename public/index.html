@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
 </head>
@@ -15,7 +16,7 @@
   <header class="topbar">
     <a class="brand" href="#"><span>WORLD</span>FANS<span class="x">X</span></a>
     <nav><a href="#creadores">Creadores</a><a href="#como-funciona">Cómo funciona</a></nav>
-    <div class="nav-actions"><a class="login" href="#registro">Iniciar sesión</a><a class="button small" href="#registro">Crear cuenta</a></div>
+    <div class="nav-actions"><a class="login" href="#iniciar-sesion">Iniciar sesión</a><a class="button small" href="#registro">Crear cuenta</a></div>
   </header>
 
   <main>
@@ -58,7 +59,7 @@
 
     <section class="section signup" id="registro">
       <p class="eyebrow">FORMA PARTE</p><h2>El próximo capítulo<br>comienza contigo.</h2>
-      <p class="muted">El registro de esta versión inicial es demostrativo y está conectado al API local.</p>
+      <p class="muted">Crea tu cuenta para comenzar a formar parte de la comunidad.</p>
       <form id="register-form">
         <label>Correo electrónico<input name="email" type="email" placeholder="tu@correo.com" required></label>
         <label>Contraseña<input name="password" type="password" minlength="12" placeholder="Mínimo 12 caracteres" required></label>
@@ -66,6 +67,20 @@
         <button class="button" type="submit">Crear cuenta</button>
         <p id="form-message" role="status"></p>
       </form>
+    </section>
+
+    <section class="section signup" id="iniciar-sesion">
+      <p class="eyebrow">BIENVENIDO DE NUEVO</p>
+      <h2>Entra a tu cuenta.</h2>
+      <p class="muted">Accede con el correo y la contraseña que registraste.</p>
+      <form id="login-form">
+        <label>Correo electrónico<input id="login-email" name="email" type="email" autocomplete="username" placeholder="tu@correo.com" required></label>
+        <label>Contraseña<input id="login-password" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button" type="submit">Iniciar sesión</button>
+        <p id="login-message" class="auth-message" role="status"></p>
+      </form>
+      <p id="session-state" class="auth-message" role="status"></p>
+      <button id="logout-button" class="button small" type="button" hidden>Cerrar sesión</button>
     </section>
   </main>
 

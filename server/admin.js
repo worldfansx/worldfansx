@@ -1,14 +1,14 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const db = require("./database");
+const { getSessionToken } = require("./session");
 
 const router = express.Router();
 
 // Verifica el token Y confirma en la base de datos que sigue siendo admin activo.
 async function requireAdmin(req, res, next) {
   try {
-    const header = req.headers.authorization || "";
-    const token = header.startsWith("Bearer ") ? header.slice(7) : null;
+    const token = getSessionToken(req);
     if (!token) return res.status(401).json({ error: "No autorizado." });
 
     const payload = jwt.verify(token, process.env.JWT_SECRET, { issuer: "worldfansx" });

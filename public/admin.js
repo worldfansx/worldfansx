@@ -1,8 +1,5 @@
 (function () {
-  var KEY = "wfx_admin_token";
   var $ = function (id) { return document.getElementById(id); };
-  var token = null;
-  try { token = sessionStorage.getItem(KEY); } catch (e) {}
 
   function money(cents) {
     return "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -16,27 +13,34 @@
 
   function api(path, opts) {
     opts = opts || {};
-    opts.headers = Object.assign({ "Content-Type": "application/json", Authorization: "Bearer " + token }, opts.headers);
+    opts.credentials = "same-origin";
+    opts.headers = Object.assign({ "Content-Type": "application/json" }, opts.headers);
     return fetch(path, opts).then(function (r) {
       return r.json().then(function (data) {
-        if (r.status === 401 || r.status === 403) { logout(); throw new Error(data.error || "No autorizado."); }
+        if (r.status === 401 || r.status === 403) throw new Error(data.error || "No autorizado.");
         if (!r.ok) throw new Error(data.error || "Error.");
         return data;
       });
     });
   }
 
-  function logout() {
-    token = null;
-    try { sessionStorage.removeItem(KEY); } catch (e) {}
-    $("dash").hidden = true; $("login-box").hidden = false;
-    $("logout").hidden = true; $("who").textContent = "";
+  function logout(remote) {
+    if (remote) fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }).catch(function () {});
+    $("dash").hidden = true;
+    $("login-box").hidden = false;
+    $("logout").hidden = true;
+    $("who").textContent = "";
   }
 
   function showDash() {
-    $("login-box").hidden = true; $("dash").hidden = false; $("logout").hidden = false;
-    api("/api/admin/me").then(function (m) { $("who").textContent = m.email; }).catch(function () {});
-    loadStats(); loadUsers();
+    api("/api/admin/me").then(function (m) {
+      $("login-box").hidden = true;
+      $("dash").hidden = false;
+      $("logout").hidden = false;
+      $("who").textContent = m.email;
+      loadStats();
+      loadUsers();
+    }).catch(function () { logout(false); });
   }
 
   function loadStats() {
@@ -55,7 +59,7 @@
         d.appendChild(el("span", i[0]));
         box.appendChild(d);
       });
-    }).catch(function () {});
+    }).catch(function (e) { $("users-msg").textContent = e.message; });
   }
 
   function loadUsers() {
@@ -92,24 +96,22 @@
 
   $("login-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
-    $("login-msg").textContent = "";
-    fetch("/api/auth/login", {
-      method: "POST", headers: { "Content-Type": "application/json" },
+    $("login-msg").textContent = "Iniciando sesión...";
+    api("/api/auth/login", {
+      method: "POST",
       body: JSON.stringify({ email: $("email").value, password: $("password").value })
-    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-      .then(function (res) {
-        if (!res.ok) throw new Error(res.d.error || "Error al entrar.");
-        if (res.d.user.role !== "admin") throw new Error("Esta cuenta no es administrador.");
-        token = res.d.token;
-        try { sessionStorage.setItem(KEY, token); } catch (e) {}
-        $("password").value = "";
-        showDash();
-      }).catch(function (e) { $("login-msg").textContent = e.message; });
+    }).then(function (result) {
+      $("password").value = "";
+      if (!result.user || result.user.role !== "admin") {
+        fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }).catch(function () {});
+        throw new Error("Esta cuenta no es administrador.");
+      }
+      showDash();
+    }).catch(function (e) { $("login-msg").textContent = e.message; });
   });
 
   var timer;
   $("search").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(loadUsers, 300); });
-  $("logout").addEventListener("click", logout);
-
-  if (token) showDash();
+  $("logout").addEventListener("click", function () { logout(true); });
+  showDash();
 })();
