@@ -38,6 +38,27 @@ async function requireCreator(req, res, next) {
 }
 
 
+async function requireFan(req, res, next) {
+  try {
+    const token = getSessionToken(req);
+    if (!token) return res.status(401).json({ error: "Inicia sesión como fan para guardar favoritos." });
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { issuer: "worldfansx" });
+    const { rows } = await db.query("SELECT id, role, status FROM users WHERE id = $1", [payload.sub]);
+    const user = rows[0];
+    if (!user || user.status !== "active") return res.status(401).json({ error: "Tu sesión no está disponible." });
+    if (user.role !== "fan") return res.status(403).json({ error: "Los favoritos están disponibles para cuentas de fans." });
+    req.user = user;
+    next();
+  } catch (err) {
+    if (err.name === "JsonWebTokenError" || err.name === "TokenExpiredError") {
+      clearSessionCookie(res);
+      return res.status(401).json({ error: "Tu sesión venció. Inicia sesión otra vez." });
+    }
+    next(err);
+  }
+}
+
+
 router.post("/register", async (req, res, next) => {
   try {
     const email = String(req.body.email || "").trim().toLowerCase();
@@ -250,6 +271,56 @@ router.get("/creators", async (req, res, next) => {
       [search]
     );
     res.json({ creators: rows });
+  } catch (err) { next(err); }
+});
+
+
+/* Favoritos personales de cada fan. */
+router.get("/favorites", requireFan, async (req, res, next) => {
+  try {
+    const { rows } = await db.query(
+      `SELECT cf.creator_id, cp.username, cp.display_name, cp.bio, cp.avatar_url
+       FROM creator_favorites cf
+       JOIN creator_profiles cp ON cp.user_id = cf.creator_id
+       JOIN users u ON u.id = cf.creator_id
+       WHERE cf.fan_id = $1 AND u.role = 'creator' AND u.status = 'active'
+       ORDER BY cf.created_at DESC`,
+      [req.user.id]
+    );
+    res.json({ favorites: rows });
+  } catch (err) { next(err); }
+});
+
+router.post("/favorites/:username", requireFan, async (req, res, next) => {
+  try {
+    const username = String(req.params.username || "").trim().toLowerCase();
+    const { rows } = await db.query(
+      `SELECT cp.user_id
+       FROM creator_profiles cp
+       JOIN users u ON u.id = cp.user_id
+       WHERE cp.username = $1 AND u.role = 'creator' AND u.status = 'active'
+       LIMIT 1`,
+      [username]
+    );
+    if (!rows[0]) return res.status(404).json({ error: "No encontramos ese creador." });
+    await db.query(
+      "INSERT INTO creator_favorites (fan_id, creator_id) VALUES ($1, $2) ON CONFLICT (fan_id, creator_id) DO NOTHING",
+      [req.user.id, rows[0].user_id]
+    );
+    res.status(200).json({ ok: true, saved: true, username });
+  } catch (err) { next(err); }
+});
+
+router.delete("/favorites/:username", requireFan, async (req, res, next) => {
+  try {
+    const username = String(req.params.username || "").trim().toLowerCase();
+    await db.query(
+      `DELETE FROM creator_favorites cf
+       USING creator_profiles cp
+       WHERE cf.creator_id = cp.user_id AND cf.fan_id = $1 AND cp.username = $2`,
+      [req.user.id, username]
+    );
+    res.json({ ok: true, saved: false, username });
   } catch (err) { next(err); }
 });
 
