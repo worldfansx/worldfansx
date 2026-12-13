@@ -38,17 +38,10 @@ function showSession(user) {
   }
 }
 
-function goToUserArea(user, messageElement) {
+function goToUserArea(user) {
   const destination = user && user.role === "admin" ? "/admin.html" : "/cuenta.html";
-  if (messageElement) {
-    const link = document.createElement("a");
-    link.href = destination;
-    link.textContent = " Entrar ahora";
-    link.style.color = "#ffffff";
-    link.style.textDecoration = "underline";
-    messageElement.appendChild(link);
-  }
-  // La autenticación no debe sacar al usuario de la página principal.
+  // Tras autenticarse, abrir directamente el espacio correspondiente al rol.
+  window.location.assign(destination);
 }
 
 async function requestAuth(path, body) {
@@ -72,7 +65,7 @@ registerForm?.addEventListener("submit", async (event) => {
     registerMessage.textContent = result.message;
     registerForm.reset();
     showSession(result.user);
-    goToUserArea(result.user, registerMessage);
+    goToUserArea(result.user);
   } catch (error) {
     registerMessage.textContent = error.message === "Failed to fetch"
       ? "No se pudo conectar con el servidor. Intenta otra vez."
@@ -89,7 +82,7 @@ loginForm?.addEventListener("submit", async (event) => {
     loginMessage.textContent = "Sesión iniciada correctamente.";
     loginForm.reset();
     showSession(result.user);
-    goToUserArea(result.user, loginMessage);
+    goToUserArea(result.user);
   } catch (error) {
     loginMessage.textContent = error.message === "Failed to fetch"
       ? "No se pudo conectar con el servidor. Intenta otra vez."
