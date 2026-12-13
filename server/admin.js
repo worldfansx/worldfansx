@@ -111,6 +111,53 @@ router.patch("/users/:id/status", express.json({ limit: "5kb" }), async (req, re
 
 const REPORT_STATUSES = ["open", "reviewing", "resolved", "dismissed"];
 
+
+router.get("/creator-applications", async (_req, res, next) => {
+  try {
+    const { rows } = await db.query(
+      `SELECT a.id,a.user_id,u.email,a.country_code,a.province,a.municipality,a.status,a.created_at
+       FROM creator_applications a JOIN users u ON u.id=a.user_id
+       WHERE a.status='pending' ORDER BY a.created_at ASC LIMIT 200`
+    );
+    res.json({ applications: rows });
+  } catch (err) { next(err); }
+});
+
+router.patch("/creator-applications/:id/review", express.json({limit:"5kb"}), async (req,res,next) => {
+  const decision=String(req.body.decision||"");
+  const note=String(req.body.note||"").trim().slice(0,500);
+  if (!["approved","rejected"].includes(decision)) return res.status(400).json({error:"Decisión no válida."});
+  const client=await db.pool.connect();
+  try {
+    await client.query("BEGIN");
+    const found=await client.query(
+      `SELECT a.id,a.user_id,a.province,a.municipality,u.email,u.status AS user_status
+       FROM creator_applications a JOIN users u ON u.id=a.user_id
+       WHERE a.id=$1 AND a.status='pending' FOR UPDATE OF a,u`,[req.params.id]
+    );
+    const app=found.rows[0];
+    if(!app){await client.query("ROLLBACK");return res.status(404).json({error:"Solicitud no encontrada o ya revisada."});}
+    if(decision==="approved"){
+      if(app.user_status!=="active"){await client.query("ROLLBACK");return res.status(409).json({error:"La cuenta debe estar activa para aprobarla."});}
+      await client.query("UPDATE users SET role='creator',updated_at=NOW() WHERE id=$1",[app.user_id]);
+      const base=app.email.split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,24)||"creador";
+      const username=base+"_"+app.user_id.replace(/-/g,"").slice(0,10);
+      await client.query(
+        "INSERT INTO creator_profiles (user_id,username,display_name,country_code) VALUES ($1,$2,$3,'DO') ON CONFLICT (user_id) DO NOTHING",
+        [app.user_id,username,base]
+      );
+    }
+    await client.query(
+      "UPDATE creator_applications SET status=$1,reviewed_by=$2,reviewed_at=NOW(),review_note=$3 WHERE id=$4",
+      [decision,req.admin.id,note,app.id]
+    );
+    await client.query("COMMIT");
+    console.log("AUDIT admin="+req.admin.email+" reviewed creator application="+app.id+" decision="+decision);
+    res.json({ok:true,decision});
+  } catch(err){await client.query("ROLLBACK");if(err.code==="22P02")return res.status(400).json({error:"ID de solicitud no válido."});next(err);}
+  finally{client.release();}
+});
+
 router.get("/reports", async (_req, res, next) => {
   try {
     const limit = Math.min(Math.max(parseInt(_req.query.limit, 10) || 100, 1), 200);
