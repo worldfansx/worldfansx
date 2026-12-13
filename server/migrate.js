@@ -63,6 +63,17 @@ function describe(err) {
       console.log(`Cuenta administradora configurada: ${adminRows[0].email}`);
     }
 
+    // Las cuentas de fans y creadores ya no requieren aprobación manual.
+    // Activa también las cuentas antiguas que quedaron pendientes.
+    const activated = await pool.query(
+      `UPDATE users
+       SET status = 'active', updated_at = NOW()
+       WHERE role IN ('fan', 'creator') AND status = 'pending'`
+    );
+    if (activated.rowCount > 0) {
+      console.log(`Cuentas activadas automáticamente: ${activated.rowCount}`);
+    }
+
     const { rows } = await pool.query(
       "SELECT table_name FROM information_schema.tables WHERE table_schema='public' ORDER BY 1"
     );
