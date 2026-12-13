@@ -1,24 +1,6 @@
-(function () {
-  var params = new URLSearchParams(window.location.search);
-  var username = params.get("u");
-  var error = document.getElementById("creator-error");
-  if (!username) { error.textContent = "Este enlace no contiene un nombre de usuario."; document.getElementById("creator-name").textContent = "Perfil no disponible"; return; }
-  fetch("/api/auth/public/" + encodeURIComponent(username), { credentials: "same-origin" })
-    .then(function (response) { return response.json().then(function (data) { if (!response.ok) throw new Error(data.error || "No se pudo cargar el perfil."); return data; }); })
-    .then(function (data) {
-      var profile = data.profile;
-      document.title = profile.display_name + " · WORLDFANSX";
-      document.getElementById("creator-name").textContent = profile.display_name;
-      document.getElementById("creator-username").textContent = "@" + profile.username;
-      document.getElementById("creator-bio").textContent = profile.bio || "Este creador todavía no ha añadido una biografía.";
-      document.getElementById("creator-avatar").textContent = profile.display_name.trim().slice(0, 2).toUpperCase();
-      if (profile.cover_url) document.querySelector(".public-creator-cover").style.backgroundImage = "url(" + JSON.stringify(profile.cover_url) + ")";
-      if (profile.avatar_url) {
-        var avatar = document.getElementById("creator-avatar");
-        avatar.textContent = "";
-        avatar.style.backgroundImage = "url(" + JSON.stringify(profile.avatar_url) + ")";
-        avatar.style.backgroundSize = "cover";
-      }
-    })
-    .catch(function (err) { document.getElementById("creator-name").textContent = "Perfil no disponible"; error.textContent = err.message; });
+(function(){
+var params=new URLSearchParams(window.location.search),username=params.get("u"),error=document.getElementById("creator-error"),grid=document.getElementById("public-posts-grid");
+function loadPosts(){fetch("/api/posts/public/"+encodeURIComponent(username),{credentials:"same-origin"}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudieron cargar las publicaciones.");return d;});}).then(function(data){grid.textContent="";if(!data.posts.length){var empty=document.createElement("p");empty.className="public-posts-empty";empty.textContent="Este creador todavía no tiene publicaciones públicas.";grid.appendChild(empty);return;}data.posts.forEach(function(post){var card=document.createElement("article");card.className="public-post-card";var media=document.createElement(post.media_type.indexOf("video/")===0?"video":"img");media.className="public-post-media";media.src=post.media_url;media.alt=post.caption||"Publicación";if(media.tagName==="VIDEO"){media.controls=true;media.playsInline=true;}var caption=document.createElement("p");caption.className="public-post-caption";caption.textContent=post.caption||"";card.append(media,caption);grid.appendChild(card);});}).catch(function(e){grid.textContent=e.message;});}
+if(!username){error.textContent="Este enlace no contiene un nombre de usuario.";document.getElementById("creator-name").textContent="Perfil no disponible";grid.textContent="";return;}
+fetch("/api/auth/public/"+encodeURIComponent(username),{credentials:"same-origin"}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudo cargar el perfil.");return d;});}).then(function(data){var p=data.profile;document.title=p.display_name+" · WORLDFANSX";document.getElementById("creator-name").textContent=p.display_name;document.getElementById("creator-username").textContent="@"+p.username;document.getElementById("creator-bio").textContent=p.bio||"Este creador todavía no ha añadido una biografía.";document.getElementById("creator-avatar").textContent=p.display_name.trim().slice(0,2).toUpperCase();if(p.cover_url)document.querySelector(".public-creator-cover").style.backgroundImage="url("+JSON.stringify(p.cover_url)+")";if(p.avatar_url){var a=document.getElementById("creator-avatar");a.textContent="";a.style.backgroundImage="url("+JSON.stringify(p.avatar_url)+")";a.style.backgroundSize="cover";}loadPosts();}).catch(function(e){document.getElementById("creator-name").textContent="Perfil no disponible";error.textContent=e.message;grid.textContent="";});
 })();
