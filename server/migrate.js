@@ -1,6 +1,7 @@
 require("dotenv").config();
 const fs = require("fs");
 const path = require("path");
+const bcrypt = require("bcryptjs");
 const { pool } = require("./database");
 
 const MAX_TRIES = Number(process.env.MIGRATE_RETRIES || 15);
@@ -32,6 +33,34 @@ function describe(err) {
         console.warn(`Base de datos no disponible (${describe(err)}). Intento ${i}/${MAX_TRIES}, reintentando...`);
         await sleep(WAIT_MS);
       }
+    }
+
+    // Bootstrap explícito: solo crea/promueve el correo configurado en Railway.
+    // La contraseña se almacena como hash bcrypt, nunca en texto plano en la base de datos.
+    const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+    const adminPassword = String(process.env.ADMIN_BOOTSTRAP_PASSWORD || "");
+    if (adminEmail && adminPassword) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) {
+        throw new Error("ADMIN_EMAIL no contiene un correo válido.");
+      }
+      if (adminPassword.length < 12) {
+        throw new Error("ADMIN_BOOTSTRAP_PASSWORD debe tener al menos 12 caracteres.");
+      }
+
+      const passwordHash = await bcrypt.hash(adminPassword, 12);
+      const { rows: adminRows } = await pool.query(
+        `INSERT INTO users (email, password_hash, role, status, email_verified_at)
+         VALUES ($1, $2, 'admin', 'active', NOW())
+         ON CONFLICT (email) DO UPDATE
+         SET password_hash = EXCLUDED.password_hash,
+             role = 'admin',
+             status = 'active',
+             email_verified_at = COALESCE(users.email_verified_at, NOW()),
+             updated_at = NOW()
+         RETURNING email, role, status`,
+        [adminEmail, passwordHash]
+      );
+      console.log(`Cuenta administradora configurada: ${adminRows[0].email}`);
     }
 
     const { rows } = await pool.query(
