@@ -25,7 +25,9 @@
       .then(function (data) {
         $("creator-display-name").value = data.profile.display_name || "";
         $("creator-username").value = data.profile.username || "";
-        $("creator-bio").value = data.profile.bio || "";\n        var publicLink = $("creator-public-link");\n        publicLink.href = "/creador.html?u=" + encodeURIComponent(data.profile.username);\n        publicLink.hidden = false;
+        $("creator-bio").value = data.profile.bio || "";
+        var publicLink = $("creator-public-link");\n        publicLink.href = "/creador.html?u=" + encodeURIComponent(data.profile.username);
+        publicLink.hidden = false;
       })
       .catch(function (error) { $("creator-profile-message").textContent = error.message; });
   }
@@ -45,7 +47,12 @@
         bio: $("creator-bio").value
       })
     }).then(function (r) { return r.json().then(function (data) { if (!r.ok) throw new Error(data.error || "No se pudo guardar."); return data; }); })
-      .then(function (data) { message.textContent = data.message; })
+      .then(function (data) {
+        message.textContent = data.message;
+        var publicLink = $("creator-public-link");
+        publicLink.href = "/creador.html?u=" + encodeURIComponent(data.profile.username);
+        publicLink.hidden = false;
+      })
       .catch(function (error) { message.textContent = error.message; })
       .finally(function () { button.disabled = false; });
   });
