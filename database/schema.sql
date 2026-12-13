@@ -58,3 +58,20 @@ CREATE INDEX IF NOT EXISTS idx_posts_public_published ON posts(visibility,publis
 CREATE INDEX IF NOT EXISTS idx_subscriptions_creator_status ON subscriptions(creator_id,status);
 CREATE INDEX IF NOT EXISTS idx_transactions_created ON transactions(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_payouts_creator_status ON payouts(creator_id,status);
+
+-- Solicitudes de creadores: solo residentes en República Dominicana pueden ser aprobados.
+CREATE TABLE IF NOT EXISTS creator_applications (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+ country_code CHAR(2) NOT NULL DEFAULT 'DO' CHECK(country_code='DO'),
+ province VARCHAR(80) NOT NULL,
+ municipality VARCHAR(80) NOT NULL,
+ residency_confirmed BOOLEAN NOT NULL DEFAULT FALSE CHECK(residency_confirmed=TRUE),
+ status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+ reviewed_by UUID REFERENCES users(id),
+ reviewed_at TIMESTAMPTZ,
+ review_note TEXT,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_creator_applications_status ON creator_applications(status,created_at DESC);
+ALTER TABLE creator_profiles ADD COLUMN IF NOT EXISTS country_code CHAR(2) NOT NULL DEFAULT 'DO';
