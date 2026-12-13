@@ -5,43 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="Tu espacio personal en WORLDFANSX.">
-  <title>WORLDFANSX · Mi cuenta</title>
+  <title>WORLDFANSX · Mi espacio</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/cuenta.css?v=20261213-premium">
-  <script src="/cuenta.js" defer></script>
+  <link rel="stylesheet" href="/cuenta.css?v=20261213-dashboard">
+  <script src="/cuenta.js?v=20261213-dashboard" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/"><span>WORLD</span>FANS<span class="x">X</span></a>
     <div class="nav-actions">
-      <a class="login" href="/">Página principal</a>
+      <a class="login" href="/">Inicio</a>
       <button id="logout-button" class="button small" type="button">Cerrar sesión</button>
     </div>
   </header>
 
   <main class="account-main">
-    <section class="account-hero">
-      <p class="eyebrow">ÁREA DE MIEMBROS</p>
-      <h1>¡Bienvenido a<br><em>WORLDFANSX!</em></h1>
-      <p class="account-lead">Tu sesión está activa. Ya puedes entrar con tu cuenta sin esperar una aprobación del administrador.</p>
-      <div class="account-card">
+    <section class="dashboard">
+      <div class="dashboard-heading">
+        <p class="eyebrow">TU ESPACIO WORLDFANSX</p>
+        <h1 id="welcome-title">Bienvenido a <em>tu espacio.</em></h1>
+        <p class="account-lead" id="welcome-description">Estamos preparando tu experiencia.</p>
+      </div>
+
+      <section class="account-card profile-card" aria-label="Información de cuenta">
         <div class="account-card-top">
           <span class="account-avatar" aria-hidden="true">WF</span>
-          <div>
-            <p class="account-label">HAS INICIADO SESIÓN COMO</p>
+          <div class="profile-copy">
+            <p class="account-label">TU CUENTA</p>
             <h2 id="account-email">Cargando cuenta...</h2>
+            <span id="account-role" class="role-pill">—</span>
           </div>
         </div>
         <div class="account-details">
-          <div><span>Tipo de cuenta</span><strong id="account-role">—</strong></div>
-          <div><span>Estado</span><strong id="account-status">—</strong></div>
+          <div><span>Estado de la cuenta</span><strong id="account-status">—</strong></div>
+          <div><span>Acceso</span><strong>Sesión activa</strong></div>
         </div>
         <p id="account-message" class="account-message" role="status"></p>
-      </div>
-      <div class="account-actions">
-        <a class="button" href="/#creadores">Explorar la página</a>
-        <a class="account-secondary" href="/#como-funciona">Cómo funciona WORLDFANSX</a>
+      </section>
+
+      <section class="dashboard-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PANEL PERSONAL</p>
+            <h2 id="panel-title">Tu panel</h2>
+          </div>
+        </div>
+        <div id="dashboard-cards" class="dashboard-grid"></div>
+      </section>
+
+      <div class="dashboard-bottom">
+        <a class="button" href="/">Explorar WORLDFANSX</a>
+        <p>Tu cuenta, tu comunidad, tu espacio.</p>
       </div>
     </section>
   </main>
