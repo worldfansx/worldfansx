@@ -12,3 +12,13 @@ footer{padding:36px 8%;border-top:1px solid var(--line);text-align:center;backgr
 @media(max-width:900px){.hero{padding-left:7%;padding-right:7%;gap:20px}.hero h1{font-size:clamp(46px,7vw,66px)}.section{padding-left:7%;padding-right:7%}.stats{margin-left:5%;margin-right:5%}.creator-cta{margin-left:5%;margin-right:5%}}
 @media(max-width:700px){.topbar{min-height:66px;padding:0 5%;gap:12px}.brand{font-size:18px}nav{display:none}.nav-actions{gap:12px;font-size:11px}.nav-actions .button.small{padding:0 12px}.hero{padding:60px 7% 36px;grid-template-columns:1fr;min-height:auto;gap:14px}.hero h1{font-size:clamp(48px,12vw,66px)}.lead{font-size:14px}.hero-art{height:280px;margin-top:5px}.orbit-one{width:270px;height:180px}.orbit-two{width:220px;height:280px}.core{width:145px;height:145px}.core b{font-size:39px}.card-top{top:18px;right:0}.card-bottom{bottom:15px;left:0}.trust{margin-top:30px;flex-wrap:wrap}.stats{margin:12px 5% 0;padding:19px 2%}.stats strong{font-size:20px}.stats span{font-size:9px;padding:0 4px}.section{padding:72px 7%}.section h2,.creator-cta h2{font-size:36px}.feature-grid{grid-template-columns:1fr;gap:12px}.feature-grid article{min-height:0;padding:24px}.creator-cta{margin:0 5%;padding:35px 23px;display:block}.creator-cta .button{margin-top:22px;width:100%}.signup form{padding:22px 18px}.hero-actions{gap:18px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Pulido visual de la página principal */
+.topbar{box-shadow:0 8px 30px rgba(0,0,0,.16)}
+.hero{background:radial-gradient(ellipse at 82% 42%,rgba(229,57,69,.10),transparent 34%),linear-gradient(115deg,#11171b,#0b0d10 72%)}
+.hero-copy{position:relative;z-index:1}.hero h1{max-width:680px;text-wrap:balance}.hero .button{box-shadow:0 10px 28px rgba(229,57,69,.18)}
+.stats{box-shadow:0 18px 50px rgba(0,0,0,.18)}
+.feature-grid article{position:relative;overflow:hidden}.feature-grid article:after{content:"";position:absolute;right:-35px;bottom:-55px;width:120px;height:120px;border:1px solid rgba(229,57,69,.12);border-radius:50%;pointer-events:none}
+.signup form{border-color:rgba(255,255,255,.12)}
+.signup form label{gap:9px}.signup input,.signup select{min-height:50px}
+@media(max-width:700px){.hero{background:radial-gradient(ellipse at 85% 35%,rgba(229,57,69,.12),transparent 38%),linear-gradient(145deg,#11171b,#0b0d10)}.hero h1{letter-spacing:-.07em}.hero-art{overflow:hidden}.stats{border-radius:9px}.section h2{letter-spacing:-.06em}}
