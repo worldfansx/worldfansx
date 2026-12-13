@@ -200,3 +200,6 @@ footer{padding:36px 8%;border-top:1px solid var(--line);text-align:center;backgr
  .hero-benefits{grid-template-columns:1fr}
  .join-globe{display:none}
 }
+
+/* Oculta el acceso hasta que el visitante elija iniciar sesión o registrarse. */
+.auth-area[hidden]{display:none!important}
