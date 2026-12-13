@@ -16,6 +16,39 @@
     { icon: "▥", title: "Ingresos", description: "Un futuro resumen de tus movimientos y ganancias.", status: "Próximamente" }
   ];
 
+  function loadCreatorProfile() {
+    var section = $("creator-profile-section");
+    section.hidden = false;
+    fetch("/api/auth/creator/profile", { credentials: "same-origin" })
+      .then(function (r) { return r.json().then(function (data) { if (!r.ok) throw new Error(data.error || "No se pudo cargar el perfil."); return data; }); })
+      .then(function (data) {
+        $("creator-display-name").value = data.profile.display_name || "";
+        $("creator-username").value = data.profile.username || "";
+        $("creator-bio").value = data.profile.bio || "";
+      })
+      .catch(function (error) { $("creator-profile-message").textContent = error.message; });
+  }
+
+  $("creator-profile-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var message = $("creator-profile-message");
+    var button = event.currentTarget.querySelector("button[type=submit]");
+    button.disabled = true;
+    message.textContent = "Guardando...";
+    fetch("/api/auth/creator/profile", {
+      method: "PUT", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        display_name: $("creator-display-name").value,
+        username: $("creator-username").value,
+        bio: $("creator-bio").value
+      })
+    }).then(function (r) { return r.json().then(function (data) { if (!r.ok) throw new Error(data.error || "No se pudo guardar."); return data; }); })
+      .then(function (data) { message.textContent = data.message; })
+      .catch(function (error) { message.textContent = error.message; })
+      .finally(function () { button.disabled = false; });
+  });
+
   function renderCards(cards) {
     var container = $("dashboard-cards");
     container.textContent = "";
@@ -68,6 +101,7 @@
       $("panel-title").textContent = isCreator ? "Herramientas para tu comunidad" : "Tu experiencia como fan";
       $("account-message").textContent = "Tu cuenta está activa. ¡Qué bueno tenerte aquí!";
       renderCards(isCreator ? creatorCards : fanCards);
+      if (isCreator) loadCreatorProfile();
     })
     .catch(function (error) {
       if (error.message !== "No hay una sesión activa.") {
