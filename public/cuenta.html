@@ -8,8 +8,8 @@
   <title>WORLDFANSX · Mi espacio</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/cuenta.css?v=20261213-redblack">
-  <script src="/cuenta.js?v=20261213-redblack" defer></script>
+  <link rel="stylesheet" href="/cuenta.css?v=20261213-profile-photo">
+  <script src="/cuenta.js?v=20261213-profile-photo" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -30,7 +30,7 @@
 
       <section class="account-card profile-card" aria-label="Información de cuenta">
         <div class="account-card-top">
-          <span class="account-avatar" aria-hidden="true">WF</span>
+          <span class="account-avatar" id="account-avatar">WF</span><div class="avatar-tools"><label class="button small" for="profile-photo-input">Cambiar foto</label><input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><small>JPG, PNG o WEBP · Máximo 5 MB</small><p id="profile-photo-message" role="status"></p></div>
           <div class="profile-copy">
             <p class="account-label">TU CUENTA</p>
             <h2 id="account-email">Cargando cuenta...</h2>
