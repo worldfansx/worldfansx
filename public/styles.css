@@ -35,3 +35,14 @@ footer{padding:36px 8%;border-top:1px solid var(--line);text-align:center;backgr
 @media(max-width:1050px){.home-topbar{gap:12px}.home-topbar .main-nav{gap:13px}.home-search{max-width:170px}.creator-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.creator-card-cover{height:180px}}
 @media(max-width:760px){.home-topbar{min-height:58px;padding:0 15px}.home-topbar .main-nav,.home-search{display:none}.home-topbar .nav-actions{margin-left:auto}.home-topbar .nav-actions .login{display:none}.mobile-menu-button{display:block}.home-topbar.menu-open .main-nav{position:absolute;display:flex;flex-direction:column;align-items:stretch;gap:0;top:58px;left:0;right:0;padding:8px 18px;background:#0b090c;border-bottom:1px solid #39232b}.home-topbar.menu-open .main-nav a{padding:13px 4px;border-bottom:1px solid #211a20}.showcase-hero{grid-template-columns:1fr;padding:40px 22px 15px;gap:0}.showcase-copy h1{font-size:clamp(48px,13vw,72px)}.showcase-visual{min-height:270px;margin-top:0}.visual-photo{width:75%;height:285px;right:12%;bottom:-10px}.visual-crown{font-size:70px;top:2px}.creator-section,.category-section{padding:30px 17px}.creator-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.creator-card-cover{height:155px}.section-head h2{font-size:21px}.category-grid{grid-template-columns:repeat(2,1fr)}.category-grid a:last-child{grid-column:span 2}.join-banner{padding:32px 22px}.join-globe{width:90px;height:90px;font-size:65px;flex-shrink:0}.trust-strip{grid-template-columns:repeat(2,1fr);padding:18px 22px}.auth-area{grid-template-columns:1fr;padding:12px 5%}.home-footer{flex-wrap:wrap;justify-content:center;text-align:center}.home-footer .brand{width:100%;justify-content:center}}
 @media(max-width:400px){.home-topbar .brand{font-size:18px}.home-topbar .nav-actions .button{padding:0 12px}.showcase-copy .hero-actions{align-items:stretch;flex-direction:column}.showcase-copy .hero-actions .button{width:100%}.creator-card-cover{height:135px}.creator-card-body{padding:10px}.trust-strip{gap:15px}}
+
+
+/* Acceso unificado en la página principal */
+.auth-area{display:block;padding:42px 18px 54px}
+.auth-area .auth-card{max-width:540px;margin:0 auto;padding:38px 24px;border:1px solid #38232b;border-radius:14px;background:linear-gradient(145deg,#171116,#0e0c10);box-shadow:0 24px 65px #0008}
+.auth-area .auth-card[hidden]{display:none}
+.auth-area .auth-card h2{margin:12px 0 12px}
+.auth-area .auth-card .muted{margin:0 0 18px;line-height:1.6}
+.auth-switch{display:inline-block;margin:0 0 18px;padding:0;border:0;background:transparent;color:#ff5368;font-size:11px;font-weight:700;cursor:pointer}
+.home-session-email{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aaa0a6;font-size:10px}
+@media(max-width:700px){.auth-area{padding:28px 15px 38px}.auth-area .auth-card{padding:28px 18px}.home-session-email{display:none}}
