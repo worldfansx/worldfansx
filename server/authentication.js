@@ -29,8 +29,8 @@ router.post("/register", async (req, res, next) => {
 
     const passwordHash = await bcrypt.hash(password, 12);
     const result = await db.query(
-      `INSERT INTO users (email, password_hash, role)
-       VALUES ($1, $2, $3)
+      `INSERT INTO users (email, password_hash, role, status)
+       VALUES ($1, $2, $3, 'active')
        RETURNING id, email, role, status, created_at`,
       [email, passwordHash, role]
     );
@@ -38,7 +38,7 @@ router.post("/register", async (req, res, next) => {
     const user = result.rows[0];
     setSessionCookie(res, createToken(user));
     return res.status(201).json({
-      message: "Cuenta creada. La verificación de correo se habilitará en una próxima actualización.",
+      message: "Cuenta creada y activada. Ya puedes entrar a WORLDFANSX.",
       user
     });
   } catch (err) {
