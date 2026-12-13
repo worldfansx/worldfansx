@@ -230,6 +230,27 @@ router.get("/public/:username", async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+
+/* Directorio público de creadores activos. */
+router.get("/creators", async (req, res, next) => {
+  try {
+    const search = String(req.query.search || "").trim().slice(0, 60);
+    const { rows } = await db.query(
+      `SELECT cp.username, cp.display_name, cp.bio, cp.avatar_url, cp.cover_url,
+              cp.monthly_price_cents, cp.currency,
+              (SELECT COUNT(*)::int FROM posts p WHERE p.creator_id = cp.user_id AND p.published_at IS NOT NULL) AS post_count
+       FROM creator_profiles cp
+       JOIN users u ON u.id = cp.user_id
+       WHERE u.role = 'creator' AND u.status = 'active'
+         AND ($1 = '' OR cp.display_name ILIKE '%' || $1 || '%' OR cp.username ILIKE '%' || $1 || '%')
+       ORDER BY post_count DESC, cp.created_at DESC
+       LIMIT 12`,
+      [search]
+    );
+    res.json({ creators: rows });
+  } catch (err) { next(err); }
+});
+
 router.post("/logout", (_req, res) => {
   clearSessionCookie(res);
   return res.json({ ok: true });
