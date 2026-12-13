@@ -109,4 +109,45 @@ router.patch("/users/:id/status", express.json({ limit: "5kb" }), async (req, re
   }
 });
 
+const REPORT_STATUSES = ["open", "reviewing", "resolved", "dismissed"];
+
+router.get("/reports", async (_req, res, next) => {
+  try {
+    const limit = Math.min(Math.max(parseInt(_req.query.limit, 10) || 100, 1), 200);
+    const { rows } = await db.query(
+      `SELECT r.id, r.reason, r.details, r.status, r.created_at,
+              reporter.email AS reporter_email,
+              reported.email AS reported_email,
+              r.post_id
+       FROM reports r
+       LEFT JOIN users reporter ON reporter.id = r.reporter_id
+       LEFT JOIN users reported ON reported.id = r.reported_user_id
+       ORDER BY CASE WHEN r.status = 'open' THEN 0 WHEN r.status = 'reviewing' THEN 1 ELSE 2 END,
+                r.created_at DESC
+       LIMIT $1`,
+      [limit]
+    );
+    res.json({ reports: rows });
+  } catch (err) { next(err); }
+});
+
+router.patch("/reports/:id/status", express.json({ limit: "5kb" }), async (req, res, next) => {
+  try {
+    const status = String(req.body.status || "");
+    if (!REPORT_STATUSES.includes(status)) {
+      return res.status(400).json({ error: "Estado de reporte no válido." });
+    }
+    const { rows } = await db.query(
+      "UPDATE reports SET status = $1 WHERE id = $2 RETURNING id, status",
+      [status, req.params.id]
+    );
+    if (!rows[0]) return res.status(404).json({ error: "Reporte no encontrado." });
+    console.log(`AUDIT admin=${req.admin.email} updated report=${rows[0].id} status=${status}`);
+    res.json({ report: rows[0] });
+  } catch (err) {
+    if (err.code === "22P02") return res.status(400).json({ error: "ID de reporte no válido." });
+    next(err);
+  }
+});
+
 module.exports = router;
