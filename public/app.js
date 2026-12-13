@@ -96,3 +96,39 @@ async function restoreSession() {
 
 restoreSession();
 
+
+
+/* Carga de creadores reales desde el directorio público. */
+(function(){
+  var grid=document.getElementById("creator-grid");
+  var search=document.getElementById("creator-search");
+  if(!grid)return;
+  function make(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+  function load(q){
+    grid.textContent="Buscando creadores...";
+    fetch("/api/auth/creators?search="+encodeURIComponent(q||""),{credentials:"same-origin"})
+      .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudo cargar el directorio.");return d;});})
+      .then(function(d){
+        grid.textContent="";
+        if(!d.creators.length){grid.appendChild(make("p","creator-loading","Todavía no hay creadores públicos. ¡Puedes ser el primero!"));return;}
+        d.creators.forEach(function(c){
+          var card=make("article","creator-card");
+          var cover=make("div","creator-card-cover");
+          if(c.cover_url)cover.style.backgroundImage="linear-gradient(0deg,#0b090c66,transparent),url("+JSON.stringify(c.cover_url)+")";
+          else cover.style.backgroundImage="linear-gradient(145deg,#4a101f,#171218)";
+          if(c.avatar_url){var avatar=make("img","creator-card-avatar");avatar.src=c.avatar_url;avatar.alt="";cover.appendChild(avatar);}
+          card.appendChild(cover);
+          var body=make("div","creator-card-body");
+          body.appendChild(make("h3",null,c.display_name));
+          body.appendChild(make("small",null,"@"+c.username+" · "+c.post_count+" publicaciones"));
+          body.appendChild(make("p",null,c.bio||"Conoce su perfil y descubre su contenido."));
+          var link=make("a","creator-card-link","Ver perfil →");link.href="/creador.html?u="+encodeURIComponent(c.username);body.appendChild(link);
+          card.appendChild(body);grid.appendChild(card);
+        });
+      }).catch(function(e){grid.textContent=e.message;});
+  }
+  load("");
+  var timer;search&&search.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(function(){load(search.value.trim());},280);});
+  var toggle=document.getElementById("mobile-menu-button"),header=document.querySelector(".home-topbar");
+  toggle&&toggle.addEventListener("click",function(){var open=header.classList.toggle("menu-open");toggle.setAttribute("aria-expanded",String(open));});
+})();
