@@ -52,6 +52,17 @@
           </div>
         </div>
         <div id="dashboard-cards" class="dashboard-grid"></div>
+        <section id="creator-profile-section" class="creator-editor" hidden>
+          <h3>Configura tu perfil público</h3>
+          <p>Estos datos ayudarán a tus fans a conocerte.</p>
+          <form id="creator-profile-form">
+            <label>Nombre público<input id="creator-display-name" name="display_name" maxlength="80" required placeholder="Cómo te conocerán tus fans"></label>
+            <label>Nombre de usuario<input id="creator-username" name="username" minlength="3" maxlength="30" pattern="[a-zA-Z0-9_]+" required placeholder="tu_usuario"></label>
+            <label>Biografía<textarea id="creator-bio" name="bio" maxlength="500" rows="4" placeholder="Cuéntale al mundo sobre ti"></textarea></label>
+            <button class="button" type="submit">Guardar mi perfil</button>
+            <p id="creator-profile-message" role="status"></p>
+          </form>
+        </section>
       </section>
 
       <div class="dashboard-bottom">
