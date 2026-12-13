@@ -52,3 +52,44 @@ footer{padding:36px 8%;border-top:1px solid var(--line);text-align:center;backgr
 .auth-area .auth-card .auth-switch{font-size:12px}
 .auth-area .auth-card form .button{min-height:48px;border-radius:24px}
 @media(max-width:700px){.auth-area .auth-card{max-width:100%;padding:28px 20px}.auth-area .auth-card h2{font-size:28px}.auth-legal{font-size:10px}}
+
+
+/* Adaptación responsive refinada: escritorio, tablet y teléfonos */
+@media(min-width:1200px){
+  .showcase-hero{max-width:1500px;margin:0 auto;padding-left:clamp(70px,9vw,150px);padding-right:clamp(70px,9vw,150px)}
+  .creator-section,.category-section{padding-left:clamp(50px,7vw,110px);padding-right:clamp(50px,7vw,110px)}
+  .creator-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+  .creator-card-cover{height:220px}
+}
+@media(min-width:761px) and (max-width:1050px){
+  .home-topbar{padding:0 22px;flex-wrap:wrap}
+  .home-topbar .main-nav{gap:14px}
+  .home-search{max-width:190px}
+  .showcase-hero{grid-template-columns:1.1fr .9fr;padding:48px 30px}
+  .creator-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .home-topbar .nav-actions{gap:8px}
+  .home-topbar .nav-actions .button{min-height:40px}
+  .home-topbar .main-nav{display:none}
+  .home-topbar.menu-open .main-nav{display:flex}
+  .showcase-copy .showcase-lead{font-size:14px;line-height:1.65}
+  .showcase-copy .hero-benefits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .showcase-copy .hero-actions .button{min-height:48px}
+  .creator-card-link{display:inline-flex;min-height:38px;align-items:center}
+  .category-grid a{min-height:110px}
+  .auth-area .auth-card{width:100%;max-width:520px}
+  input,select,button{touch-action:manipulation}
+}
+@media(max-width:390px){
+  .home-topbar{padding:0 10px}
+  .home-topbar .brand{font-size:16px}
+  .home-topbar .nav-actions .button{font-size:10px;padding:0 9px}
+  .mobile-menu-button{padding:8px}
+  .showcase-hero{padding-left:16px;padding-right:16px}
+  .creator-section,.category-section{padding-left:12px;padding-right:12px}
+  .creator-grid{gap:8px}
+  .creator-card-cover{height:125px}
+  .creator-card-body h3{font-size:11px}
+  .auth-area{padding-left:10px;padding-right:10px}
+}
