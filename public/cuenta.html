@@ -8,8 +8,8 @@
   <title>WORLDFANSX · Mi espacio</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/cuenta.css?v=20261213-profile-photo">
-  <script src="/cuenta.js?v=20261213-profile-photo" defer></script>
+  <link rel="stylesheet" href="/cuenta.css?v=20261213-support">
+  <script src="/cuenta.js?v=20261213-support" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -66,6 +66,20 @@
         </section>
       </section>
 
+      <section id="support-center" class="support-center">
+        <div class="support-heading"><p class="eyebrow">ESTAMOS PARA AYUDARTE</p><h2>Soporte técnico</h2><p>Cuéntanos qué sucede. Nuestro equipo podrá revisar tu solicitud y responderte aquí.</p></div>
+        <form id="support-form" class="support-form">
+          <label for="support-category">¿Con qué necesitas ayuda?</label>
+          <select id="support-category" required>
+            <option value="account">Mi cuenta</option><option value="login">Inicio de sesión</option><option value="profile">Perfil y foto</option><option value="posts">Publicaciones</option><option value="payments">Pagos y suscripciones</option><option value="security">Seguridad</option><option value="other">Otro problema</option>
+          </select>
+          <label for="support-subject">Asunto</label><input id="support-subject" maxlength="120" minlength="4" required placeholder="Ej. No puedo actualizar mi perfil">
+          <label for="support-message">Describe el problema</label><textarea id="support-message" minlength="10" maxlength="4000" rows="5" required placeholder="Explícanos qué estabas intentando hacer y qué ocurrió."></textarea>
+          <button id="support-submit" class="button" type="submit">Enviar solicitud</button>
+          <p id="support-form-status" class="support-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="support-history"><h3>Mis solicitudes</h3><p id="support-list-status" class="support-status" role="status">Cargando solicitudes...</p><div id="support-ticket-list" class="support-ticket-list"></div></div>
+      </section>
       <div class="dashboard-bottom">
         <a class="button" href="/inicio.html">Explorar WORLDFANSX</a>
         <p>Tu cuenta, tu comunidad, tu espacio.</p>
