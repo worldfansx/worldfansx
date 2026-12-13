@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/admin.css?v=20261213-premium">
+  <link rel="stylesheet" href="/admin.css?v=20261213-redblack">
 </head>
 <body>
   <header class="topbar">
@@ -40,6 +40,20 @@
           <table>
             <thead><tr><th>Correo</th><th>Rol</th><th>Estado</th><th>Creado</th><th>Acción</th></tr></thead>
             <tbody id="users"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h2>Reportes de la comunidad</h2>
+          <button id="refresh-reports" class="button small" type="button">Actualizar</button>
+        </div>
+        <p id="reports-msg" class="msg" role="status"></p>
+        <div class="table-wrap">
+          <table class="reports-table">
+            <thead><tr><th>Reportado por</th><th>Usuario señalado</th><th>Motivo</th><th>Detalle</th><th>Fecha</th><th>Estado / acción</th></tr></thead>
+            <tbody id="reports"></tbody>
           </table>
         </div>
       </div>
