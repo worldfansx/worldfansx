@@ -3,6 +3,42 @@
   var year = $("year");
   if (year) year.textContent = new Date().getFullYear();
 
+  var fanCards = [
+    { icon: "⌕", title: "Explorar creadores", description: "Descubre perfiles y encuentra nuevas comunidades.", status: "Disponible", href: "/#creadores", available: true },
+    { icon: "♡", title: "Mis suscripciones", description: "Aquí podrás consultar los creadores a los que sigues.", status: "Próximamente" },
+    { icon: "☆", title: "Favoritos", description: "Un espacio para tener a mano tus perfiles preferidos.", status: "Próximamente" },
+    { icon: "⚙", title: "Mi cuenta", description: "Consulta tu correo y el estado de tu acceso.", status: "Disponible", href: "#cuenta", available: true }
+  ];
+  var creatorCards = [
+    { icon: "◎", title: "Mi perfil público", description: "Prepara el espacio donde tus fans podrán conocerte.", status: "Próximamente" },
+    { icon: "▤", title: "Mis publicaciones", description: "Aquí podrás organizar y administrar tu contenido.", status: "Próximamente" },
+    { icon: "♡", title: "Mis suscriptores", description: "Consulta aquí la comunidad que sigue tu trabajo.", status: "Próximamente" },
+    { icon: "▥", title: "Ingresos", description: "Un futuro resumen de tus movimientos y ganancias.", status: "Próximamente" }
+  ];
+
+  function renderCards(cards) {
+    var container = $("dashboard-cards");
+    container.textContent = "";
+    cards.forEach(function (card) {
+      var item = document.createElement(card.href ? "a" : "article");
+      item.className = "dashboard-tile" + (card.available ? " available" : "");
+      if (card.href) item.href = card.href;
+      var icon = document.createElement("span");
+      icon.className = "tile-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = card.icon;
+      var title = document.createElement("h3");
+      title.textContent = card.title;
+      var description = document.createElement("p");
+      description.textContent = card.description;
+      var status = document.createElement("span");
+      status.className = "tile-status";
+      status.textContent = card.status;
+      item.append(icon, title, description, status);
+      container.appendChild(item);
+    });
+  }
+
   fetch("/api/auth/me", { credentials: "same-origin" })
     .then(function (response) {
       if (!response.ok) {
@@ -21,10 +57,17 @@
         window.location.replace("/admin.html");
         return;
       }
+      var isCreator = user.role === "creator";
       $("account-email").textContent = user.email;
-      $("account-role").textContent = user.role === "creator" ? "Creador" : "Fan";
+      $("account-role").textContent = isCreator ? "CREADOR" : "FAN";
       $("account-status").textContent = user.status === "active" ? "Activa" : user.status;
-      $("account-message").textContent = "Tu cuenta está lista y no requiere activación manual.";
+      $("welcome-title").innerHTML = isCreator ? "Bienvenido, <em>creador.</em>" : "Bienvenido a <em>tu espacio.</em>";
+      $("welcome-description").textContent = isCreator
+        ? "Este es el punto de partida para construir y administrar tu presencia en WORLDFANSX."
+        : "Aquí tienes tu espacio para descubrir creadores y seguir las comunidades que te gustan.";
+      $("panel-title").textContent = isCreator ? "Herramientas para tu comunidad" : "Tu experiencia como fan";
+      $("account-message").textContent = "Tu cuenta está activa. ¡Qué bueno tenerte aquí!";
+      renderCards(isCreator ? creatorCards : fanCards);
     })
     .catch(function (error) {
       if (error.message !== "No hay una sesión activa.") {
@@ -33,11 +76,7 @@
     });
 
   $("logout-button").addEventListener("click", function () {
-    fetch("/api/auth/logout", {
-      method: "POST",
-      credentials: "same-origin"
-    }).finally(function () {
-      window.location.assign("/#iniciar-sesion");
-    });
+    fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })
+      .finally(function () { window.location.assign("/#iniciar-sesion"); });
   });
 })();
