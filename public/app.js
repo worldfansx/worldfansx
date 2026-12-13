@@ -14,8 +14,17 @@ function showSession(user) {
   if (logoutButton) logoutButton.hidden = !user;
 }
 
-function goToUserArea(user) {
-  window.location.assign(user && user.role === "admin" ? "/admin.html" : "/cuenta.html");
+function goToUserArea(user, messageElement) {
+  const destination = user && user.role === "admin" ? "/admin.html" : "/cuenta.html";
+  if (messageElement) {
+    const link = document.createElement("a");
+    link.href = destination;
+    link.textContent = " Entrar ahora";
+    link.style.color = "#ffffff";
+    link.style.textDecoration = "underline";
+    messageElement.appendChild(link);
+  }
+  window.location.href = destination;
 }
 
 async function requestAuth(path, body) {
@@ -39,7 +48,7 @@ registerForm?.addEventListener("submit", async (event) => {
     registerMessage.textContent = result.message;
     registerForm.reset();
     showSession(result.user);
-    goToUserArea(result.user);
+    goToUserArea(result.user, registerMessage);
   } catch (error) {
     registerMessage.textContent = error.message === "Failed to fetch"
       ? "No se pudo conectar con el servidor. Intenta otra vez."
@@ -56,7 +65,7 @@ loginForm?.addEventListener("submit", async (event) => {
     loginMessage.textContent = "Sesión iniciada correctamente.";
     loginForm.reset();
     showSession(result.user);
-    goToUserArea(result.user);
+    goToUserArea(result.user, loginMessage);
   } catch (error) {
     loginMessage.textContent = error.message === "Failed to fetch"
       ? "No se pudo conectar con el servidor. Intenta otra vez."
