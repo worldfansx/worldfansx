@@ -150,19 +150,40 @@ restoreSession();
   toggle&&toggle.addEventListener("click",function(){var open=header.classList.toggle("menu-open");toggle.setAttribute("aria-expanded",String(open));});
 })();
 
-/* Alterna registro e inicio de sesión dentro del mismo panel. */
+/* Alterna registro e inicio de sesión también desde los enlaces del menú. */
 (function(){
   var register=document.getElementById("registro");
   var login=document.getElementById("iniciar-sesion");
+  if(!register||!login)return;
+
+  function showAuth(view,focus){
+    var showLogin=view!=="register";
+    register.hidden=showLogin;
+    login.hidden=!showLogin;
+    if(focus){
+      var target=showLogin?document.getElementById("login-email"):document.querySelector('#register-form input[name="email"]');
+      if(target)target.focus();
+    }
+  }
+
+  function syncFromHash(){
+    if(location.hash==="#registro")showAuth("register",false);
+    else if(location.hash==="#iniciar-sesion")showAuth("login",false);
+  }
+
+  document.querySelectorAll('a[href="#registro"]').forEach(function(link){
+    link.addEventListener("click",function(){showAuth("register",false);});
+  });
+  document.querySelectorAll('a[href="#iniciar-sesion"]').forEach(function(link){
+    link.addEventListener("click",function(){showAuth("login",false);});
+  });
   document.querySelectorAll("[data-auth-switch]").forEach(function(button){
     button.addEventListener("click",function(){
-      var showLogin=button.getAttribute("data-auth-switch")==="login";
-      if(register)register.hidden=showLogin;
-      if(login)login.hidden=!showLogin;
-      if(showLogin){history.replaceState(null,"","#iniciar-sesion");document.getElementById("login-email")?.focus();}
-      else{history.replaceState(null,"","#registro");document.querySelector('#register-form input[name="email"]')?.focus();}
+      var view=button.getAttribute("data-auth-switch")==="login"?"login":"register";
+      showAuth(view,true);
+      history.replaceState(null,"",view==="login"?"#iniciar-sesion":"#registro");
     });
   });
-  if(location.hash==="#iniciar-sesion"&&register&&login){register.hidden=true;login.hidden=false;}
-  if(location.hash==="#registro"&&register&&login){register.hidden=false;login.hidden=true;}
+  window.addEventListener("hashchange",syncFromHash);
+  syncFromHash();
 })();
