@@ -1,90 +1,56 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="WORLDFANSX conecta creadores con sus comunidades.">
-  <title>WORLDFANSX — Conecta. Disfruta. Apoya.</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="shortcut icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/styles.css?v=20261213-redblack">
-  <script src="/app.js?v=20261213-4" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="WORLDFANSX conecta creadores con sus comunidades. Descubre perfiles, fotos y videos exclusivos.">
+<title>WORLDFANSX — Conecta. Disfruta. Apoya.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css?v=20261213-showcase">
+<script src="/app.js?v=20261213-showcase" defer></script>
 </head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="#"><span>WORLD</span>FANS<span class="x">X</span></a>
-    <nav><a href="#creadores">Creadores</a><a href="#como-funciona">Cómo funciona</a></nav>
-    <div class="nav-actions"><a class="login" href="#iniciar-sesion">Iniciar sesión</a><a class="button small" href="#registro">Crear cuenta</a></div>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow"><span></span> EL MUNDO DE LOS CREADORES</p>
-        <h1>Tu comunidad.<br><em>Tu contenido.</em><br>Tu mundo.</h1>
-        <p class="lead">Conecta con tus creadores favoritos y descubre contenido exclusivo en un solo lugar.</p>
-        <div class="hero-actions"><a class="button" href="#registro">Comenzar ahora</a><a class="text-link" href="#creadores">Explorar creadores <b>→</b></a></div>
-        <div class="trust"><span>85%</span> para creadores <i></i> Plataforma con visión global</div>
-      </div>
-      <div class="hero-art" aria-label="Diseño abstracto de WORLDFANSX">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="core"><b>WF<span>X</span></b><small>CREATOR COMMUNITY</small></div>
-        <div class="float-card card-top">CREA <strong>+</strong></div>
-        <div class="float-card card-bottom"><span class="live-dot"></span> TU COMUNIDAD TE ESPERA</div>
-      </div>
-    </section>
-
-    <section class="stats">
-      <div><strong>85%</strong><span>Participación del creador*</span></div>
-      <div><strong>USD</strong><span>Moneda operativa prevista</span></div>
-      <div><strong>Global</strong><span>Visión internacional</span></div>
-    </section>
-
-    <section class="section" id="como-funciona">
-      <p class="eyebrow">UNA NUEVA FORMA DE CONECTAR</p>
-      <h2>Un espacio para crear<br>y apoyar.</h2>
-      <div class="feature-grid">
-        <article><div class="number">01</div><h3>Descubre</h3><p>Encuentra perfiles y comunidades que conectan con tus intereses.</p></article>
-        <article><div class="number">02</div><h3>Conecta</h3><p>Sigue a tus creadores y participa en sus comunidades.</p></article>
-        <article><div class="number">03</div><h3>Apoya</h3><p>Accede a publicaciones y experiencias exclusivas.</p></article>
-      </div>
-    </section>
-
-    <section class="creator-cta" id="creadores">
-      <div><p class="eyebrow">PARA CREADORES</p><h2>Tu trabajo merece<br>nuevas oportunidades.</h2><p>Construye tu comunidad y monetiza tu contenido con herramientas pensadas para creadores.</p></div>
-      <a class="button light" href="#registro">Quiero ser creador</a>
-    </section>
-
-    <section class="section signup" id="registro">
-      <p class="eyebrow">FORMA PARTE</p><h2>El próximo capítulo<br>comienza contigo.</h2>
-      <p class="muted">Crea tu cuenta para comenzar a formar parte de la comunidad.</p>
-      <form id="register-form">
-        <label>Correo electrónico<input name="email" type="email" placeholder="tu@correo.com" required></label>
-        <label>Contraseña<input name="password" type="password" minlength="12" placeholder="Mínimo 12 caracteres" required></label>
-        <label>Tipo de cuenta<select name="role"><option value="fan">Fan</option><option value="creator">Creador</option></select></label>
-        <button class="button" type="submit">Crear cuenta</button>
-        <p id="form-message" role="status"></p>
-      </form>
-    </section>
-
-    <section class="section signup" id="iniciar-sesion">
-      <p class="eyebrow">BIENVENIDO DE NUEVO</p>
-      <h2>Entra a tu cuenta.</h2>
-      <p class="muted">Accede con el correo y la contraseña que registraste.</p>
-      <form id="login-form">
-        <label>Correo electrónico<input id="login-email" name="email" type="email" autocomplete="username" placeholder="tu@correo.com" required></label>
-        <label>Contraseña<input id="login-password" name="password" type="password" autocomplete="current-password" required></label>
-        <button class="button" type="submit">Iniciar sesión</button>
-        <p id="login-message" class="auth-message" role="status"></p>
-      </form>
-      <p id="session-state" class="auth-message" role="status"></p>
-      <button id="logout-button" class="button small" type="button" hidden>Cerrar sesión</button>
-    </section>
-  </main>
-
-  <footer><a class="brand" href="#"><span>WORLD</span>FANS<span class="x">X</span></a><p>CONECTA. DISFRUTA. APOYA.</p><small>© <span id="year"></span> WORLDFANSX. Todos los derechos reservados.</small></footer>
-</body>
-</html>
+<body class="home-page">
+<header class="topbar home-topbar">
+<a class="brand" href="/"><span class="brand-crown">♛</span><span>WORLD</span>FANS<span class="x">X</span></a>
+<nav class="main-nav"><a class="active" href="/">⌂ Inicio</a><a href="#creadores">Explorar</a><a href="#creadores">Creadores</a><a href="#categorias">Categorías⌄</a></nav>
+<div class="home-search"><span>⌕</span><input id="creator-search" type="search" placeholder="Buscar creadores..." aria-label="Buscar creadores"></div>
+<div class="nav-actions"><a class="login" href="#iniciar-sesion">Iniciar sesión</a><a class="button small" href="#registro">Registrarse</a></div>
+<button id="mobile-menu-button" class="mobile-menu-button" aria-label="Abrir menú" aria-expanded="false">☰</button>
+</header>
+<main>
+<section class="showcase-hero">
+<div class="showcase-copy">
+<p class="eyebrow"><span></span> EL MUNDO DE LOS CREADORES</p>
+<h1>WORLD<span>FANSX</span></h1>
+<h2>Conecta. Disfruta. Apoya.</h2>
+<p class="showcase-lead">La plataforma internacional de creadores donde tú decides qué ver, a quién apoyar y cómo hacerlo.</p>
+<ul class="hero-benefits"><li><b>♛</b> Creadores de todo el mundo</li><li><b>▣</b> Contenido exclusivo</li><li><b>◆</b> Suscripciones y compras</li><li><b>◎</b> Comunidad global</li></ul>
+<div class="hero-actions"><a class="button" href="#registro">Crear cuenta gratis <span>→</span></a><a class="button outline" href="#creadores">Explorar ahora</a></div>
+<div class="hero-proof"><div class="proof-avatars"><i>W</i><i>F</i><i>X</i><i>+</i></div><div><strong>Únete hoy</strong><small>Una comunidad en crecimiento</small></div></div>
+</div>
+<div class="showcase-visual" aria-label="Imagen editorial de una creadora">
+<div class="visual-glow"></div><div class="visual-crown">♛</div>
+<div class="visual-photo"></div>
+<div class="visual-caption"><span class="live-dot"></span> DESCUBRE NUEVOS CREADORES</div>
+<div class="visual-orbit"></div>
+</div>
+</section>
+<section class="creator-section" id="creadores">
+<div class="section-head"><div><p class="eyebrow">DESCUBRE NUEVAS COMUNIDADES</p><h2>Creadores destacados <span>✦</span></h2></div><a href="#creadores" class="text-link">Ver todos <b>→</b></a></div>
+<div id="creator-grid" class="creator-grid"><p class="creator-loading">Cargando creadores...</p></div>
+</section>
+<section class="category-section" id="categorias">
+<div class="section-head"><div><p class="eyebrow">EXPLORA A TU MANERA</p><h2>Categorías populares</h2></div></div>
+<div class="category-grid"><a href="#creadores"><span>✦</span><strong>Estilo de vida</strong><small>Creadores y comunidad</small></a><a href="#creadores"><span>▣</span><strong>Fitness</strong><small>Rutinas e inspiración</small></a><a href="#creadores"><span>♫</span><strong>Música</strong><small>Talento y creatividad</small></a><a href="#creadores"><span>◈</span><strong>Arte y belleza</strong><small>Ideas y expresión</small></a><a href="#creadores"><span>◎</span><strong>Otros</strong><small>Descubre algo nuevo</small></a></div>
+</section>
+<section class="join-banner"><div><p class="eyebrow">TU COMUNIDAD TE ESPERA</p><h2>Únete a <span>WORLDFANSX</span></h2><p>Empieza hoy y forma parte de una comunidad global de creadores y fans.</p><a class="button" href="#registro">Registrarse ahora →</a></div><div class="join-globe">◎</div></section>
+<section class="trust-strip"><div><b>♢</b><span><strong>Tu privacidad</strong><small>Tu espacio, tus decisiones</small></span></div><div><b>ϟ</b><span><strong>Acceso global</strong><small>Desde donde estés</small></span></div><div><b>♧</b><span><strong>Comunidad</strong><small>Creadores y fans</small></span></div><div><b>♛</b><span><strong>Para creadores</strong><small>Herramientas para crecer</small></span></div></section>
+<section class="auth-area">
+<section class="section signup" id="registro"><p class="eyebrow">FORMA PARTE</p><h2>Tu mundo comienza aquí.</h2><p class="muted">Crea tu cuenta gratis y descubre WORLDFANSX.</p>
+<form id="register-form"><label>Correo electrónico<input name="email" type="email" placeholder="tu@correo.com" required></label><label>Contraseña<input name="password" type="password" minlength="12" placeholder="Mínimo 12 caracteres" required></label><label>Tipo de cuenta<select name="role"><option value="fan">Fan</option><option value="creator">Creador</option></select></label><button class="button" type="submit">Crear cuenta gratis</button><p id="form-message" role="status"></p></form></section>
+<section class="section signup" id="iniciar-sesion"><p class="eyebrow">BIENVENIDO DE NUEVO</p><h2>Inicia sesión.</h2><p class="muted">Entra a tu espacio personal.</p>
+<form id="login-form"><label>Correo electrónico<input id="login-email" name="email" type="email" autocomplete="username" placeholder="tu@correo.com" required></label><label>Contraseña<input id="login-password" name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">Iniciar sesión</button><p id="login-message" class="auth-message" role="status"></p></form><p id="session-state" class="auth-message" role="status"></p><button id="logout-button" class="button small" type="button" hidden>Cerrar sesión</button></section>
+</section>
+</main>
+<footer class="home-footer"><a class="brand" href="/"><span class="brand-crown">♛</span><span>WORLD</span>FANS<span class="x">X</span></a><p>CONECTA. DISFRUTA. APOYA.</p><small>© <span id="year"></span> WORLDFANSX. Todos los derechos reservados.</small></footer>
+</body></html>
