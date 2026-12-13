@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="shortcut icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/styles.css?v=20261213-google">
+  <link rel="stylesheet" href="/styles.css?v=20261213-email">
   <script src="/app.js?v=20261213-4" defer></script>
 </head>
 <body>
@@ -66,7 +66,6 @@
         <label>Contraseña<input name="password" type="password" minlength="12" placeholder="Mínimo 12 caracteres" required></label>
         <label>Tipo de cuenta<select name="role"><option value="fan">Fan</option><option value="creator">Creador</option></select></label>
         <button class="button" type="submit">Crear cuenta</button>
-        <div class="google-auth-wrap"><span>O regístrate con</span><div id="google-register-button"></div></div>
         <p id="form-message" role="status"></p>
       </form>
     </section>
@@ -79,7 +78,6 @@
         <label>Correo electrónico<input id="login-email" name="email" type="email" autocomplete="username" placeholder="tu@correo.com" required></label>
         <label>Contraseña<input id="login-password" name="password" type="password" autocomplete="current-password" required></label>
         <button class="button" type="submit">Iniciar sesión</button>
-        <div class="google-auth-wrap"><span>O continúa con</span><div id="google-login-button"></div></div>
         <p id="login-message" class="auth-message" role="status"></p>
       </form>
       <p id="session-state" class="auth-message" role="status"></p>
