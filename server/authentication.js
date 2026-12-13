@@ -10,7 +10,7 @@ function createToken(user) {
   return jwt.sign(
     { sub: user.id, role: user.role },
     process.env.JWT_SECRET,
-    { expiresIn: "30d", issuer: "worldfansx" }
+    { expiresIn: "365d", issuer: "worldfansx" }
   );
 }
 
