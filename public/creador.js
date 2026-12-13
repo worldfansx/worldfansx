@@ -6,7 +6,7 @@ var favoriteButton=document.getElementById("creator-favorite"),favoriteStatus=do
 async function syncFavorite(){
   try{
     var me=await fetch("/api/auth/me",{credentials:"same-origin"});
-    if(!me.ok)return;
+    if(!me.ok){favoriteButton.hidden=false;favoriteButton.textContent="♡ Guardar creador";return;}
     var md=await me.json();
     if(!md.user||md.user.role!=="fan")return;
     canFavorite=true;favoriteButton.hidden=false;
