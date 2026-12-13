@@ -107,3 +107,96 @@ footer{padding:36px 8%;border-top:1px solid var(--line);text-align:center;backgr
 .commission-split small{max-width:260px;color:#b7aab0;font-size:11px;line-height:1.6}
 .commission-note{max-width:760px;margin:18px auto 0;color:#9e9298;font-size:10px;line-height:1.7}
 @media(max-width:480px){.commission-section{padding:34px 15px}.commission-split{gap:9px}.commission-split>div{padding:18px 9px}.commission-split b{font-size:12px}.commission-split small{font-size:10px}}
+
+
+/* Presentación visual renovada WORLDFANSX */
+.home-page{background:#070609}
+.home-topbar{padding-left:clamp(18px,5vw,84px);padding-right:clamp(18px,5vw,84px);min-height:70px}
+.home-topbar .brand{letter-spacing:-1.2px}
+.showcase-hero{min-height:570px;padding-top:64px;padding-bottom:58px;grid-template-columns:minmax(0,1.02fr) minmax(340px,.98fr);gap:clamp(20px,4vw,64px);background:radial-gradient(ellipse at 78% 45%,#a20c2b45 0,transparent 38%),linear-gradient(115deg,#08070a 0%,#170910 58%,#08070a 100%)}
+.showcase-copy{max-width:610px}
+.showcase-copy .eyebrow{display:flex;align-items:center;letter-spacing:2.2px}
+.showcase-copy h1{font-size:clamp(54px,7vw,94px);line-height:.92;margin:25px 0 12px;text-shadow:0 8px 35px #000}
+.showcase-copy h2{font-size:clamp(24px,3vw,38px);margin-bottom:20px}
+.showcase-lead{max-width:470px;font-size:14px;line-height:1.85;color:#d4cbd0}
+.hero-benefits{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px;margin:25px 0}
+.hero-benefits li{display:flex;align-items:center;font-size:11px;color:#eee8eb}
+.hero-benefits b{flex:none;width:30px;height:30px;display:inline-grid;place-items:center;border:1px solid #ed163744;border-radius:9px;background:#ed163711}
+.showcase-copy .hero-actions{gap:12px}
+.showcase-copy .button{min-height:46px;padding:0 25px;box-shadow:0 9px 28px #ed15352b}
+.showcase-copy .button.outline{border-color:#70404d}
+.showcase-visual{min-height:455px}
+.visual-photo{width:min(82%,470px);height:455px;right:7%;bottom:-24px;border:1px solid #ffffff20;border-radius:48% 48% 12px 12px;box-shadow:0 25px 90px #0009,0 0 65px #ed153522}
+.visual-caption{bottom:10px;left:0;padding:14px 18px;font-size:9px;backdrop-filter:blur(12px)}
+.visual-orbit{width:95%;height:66%;border-color:#f51a3a44}
+.auth-area{padding:48px 18px 58px;background:linear-gradient(180deg,#0b090c,#10090e)}
+.auth-area .auth-card{max-width:490px;padding:38px clamp(22px,4vw,42px);border-color:#51202e;background:linear-gradient(145deg,#1b1117,#0d0b0f);box-shadow:0 28px 90px #0009,0 0 45px #e5092f0b}
+.auth-area .auth-card h2{font-size:clamp(29px,4vw,36px);letter-spacing:-1.5px}
+.auth-area .auth-card form{gap:17px}
+.auth-area .auth-card form label{font-size:11px;letter-spacing:.2px}
+.auth-area .auth-card input{border-radius:9px;background:#09080b;border-color:#44313a}
+.auth-area .auth-card input:focus{border-color:#ed1637;box-shadow:0 0 0 3px #ed163722}
+.auth-area .auth-card form .button{border-radius:9px;font-size:12px;letter-spacing:.2px}
+.creator-section,.category-section{padding-top:58px;padding-bottom:62px}
+.section-head{margin-bottom:26px}
+.section-head h2{font-size:clamp(25px,3vw,34px);letter-spacing:-1.2px}
+.creator-grid{gap:17px}
+.creator-card{border-radius:13px;background:linear-gradient(160deg,#191318,#100e12);box-shadow:0 12px 34px #0004}
+.creator-card-cover{height:205px}
+.creator-card-body{padding:15px}
+.creator-card-body h3{font-size:13px}
+.creator-card-body p{font-size:10px;line-height:1.65}
+.creator-card-link{font-size:10px;padding-top:4px}
+.category-section{background:linear-gradient(180deg,#0d0b0e,#09080a)}
+.category-grid{gap:14px}
+.category-grid a{min-height:135px;border-radius:12px;padding:20px;transition:transform .2s,border-color .2s,background .2s}
+.category-grid a:hover{transform:translateY(-4px);border-color:#ed1637;background:linear-gradient(140deg,#28101a,#111014)}
+.category-grid a>span{width:38px;height:38px;display:grid;place-items:center;border:1px solid #ed163744;border-radius:11px;background:#ed163711}
+.join-banner{padding-top:55px;padding-bottom:55px}
+.join-banner h2{letter-spacing:-1.5px}
+.join-globe{flex:none}
+.trust-strip{padding-top:26px;padding-bottom:26px}
+.trust-strip>div{padding:8px 12px;border-right:1px solid #ffffff12}
+.trust-strip>div:last-child{border:0}
+.home-footer{padding-top:30px;padding-bottom:30px}
+@media(max-width:900px){
+ .showcase-hero{min-height:0;grid-template-columns:1fr 1fr;padding:48px 5% 42px;gap:15px}
+ .showcase-copy h1{font-size:clamp(48px,7vw,70px)}
+ .showcase-visual{min-height:370px}
+ .visual-photo{height:365px}
+ .creator-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .home-topbar{min-height:62px}
+ .showcase-hero{grid-template-columns:1fr;padding:42px 20px 24px;gap:0}
+ .showcase-copy h1{font-size:clamp(52px,14vw,76px);margin-top:19px}
+ .showcase-copy h2{font-size:25px}
+ .showcase-lead{font-size:13px}
+ .hero-benefits{gap:10px 8px;margin:20px 0}
+ .hero-benefits li{font-size:10px}
+ .hero-benefits b{width:27px;height:27px;margin-right:6px}
+ .showcase-copy .hero-actions{display:grid;grid-template-columns:1fr 1fr}
+ .showcase-copy .button{padding:0 12px;font-size:10px}
+ .showcase-visual{min-height:285px;margin-top:8px}
+ .visual-photo{width:76%;height:300px;right:12%;bottom:-8px}
+ .visual-crown{font-size:64px}
+ .visual-caption{left:0;bottom:0;font-size:8px}
+ .auth-area{padding:30px 15px 38px}
+ .auth-area .auth-card{padding:28px 20px}
+ .creator-section,.category-section{padding:38px 17px}
+ .creator-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .creator-card-cover{height:145px}
+ .creator-card-body{padding:11px}
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .category-grid a{min-height:112px;padding:14px}
+ .join-banner{padding:36px 20px}
+ .join-globe{width:90px;height:90px;font-size:65px}
+ .trust-strip{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px 15px}
+ .trust-strip>div{border:0;padding:7px}
+ .home-footer{flex-direction:column;text-align:center;padding:25px 15px}
+}
+@media(max-width:380px){
+ .showcase-copy .hero-actions{grid-template-columns:1fr}
+ .hero-benefits{grid-template-columns:1fr}
+ .join-globe{display:none}
+}
