@@ -93,3 +93,17 @@ footer{padding:36px 8%;border-top:1px solid var(--line);text-align:center;backgr
   .creator-card-body h3{font-size:11px}
   .auth-area{padding-left:10px;padding-right:10px}
 }
+
+
+/* Sección de reparto de ingresos 85/15 */
+.commission-section{padding:46px clamp(20px,6vw,90px);background:linear-gradient(135deg,#160a0e,#0b090c);border-top:1px solid #4b1825;border-bottom:1px solid #4b1825}
+.commission-inner{max-width:1050px;margin:0 auto;text-align:center}
+.commission-inner h2{font-size:clamp(25px,4vw,38px);letter-spacing:-.04em;margin:12px 0 25px}
+.commission-inner h2 span{color:#ff405b}
+.commission-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin:0 auto}
+.commission-split>div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 15px;border:1px solid #45202b;border-radius:12px;background:#151015}
+.commission-split strong{font-size:clamp(38px,7vw,58px);color:#ff405b;line-height:1}
+.commission-split b{font-size:14px}
+.commission-split small{max-width:260px;color:#b7aab0;font-size:11px;line-height:1.6}
+.commission-note{max-width:760px;margin:18px auto 0;color:#9e9298;font-size:10px;line-height:1.7}
+@media(max-width:480px){.commission-section{padding:34px 15px}.commission-split{gap:9px}.commission-split>div{padding:18px 9px}.commission-split b{font-size:12px}.commission-split small{font-size:10px}}
