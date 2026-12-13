@@ -218,3 +218,38 @@ footer{padding:36px 8%;border-top:1px solid var(--line);text-align:center;backgr
 .how-grid h3{margin:0 0 8px;font-size:16px}
 .how-grid p{max-width:290px;margin:0;color:#b4aab0;font-size:11px;line-height:1.8}
 @media(max-width:700px){.how-section{padding:42px 17px 48px}.how-section .section-head{margin-bottom:20px}.how-grid{grid-template-columns:1fr;gap:10px}.how-grid article{min-height:0;padding:20px}.how-icon{margin:12px 0 9px}}
+
+
+/* Tarjetas de creadores: portadas, avatares y acciones con jerarquía visual */
+.creator-grid{align-items:stretch}
+.creator-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #34232b;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.creator-card:hover{transform:translateY(-5px);border-color:#ed16377a;box-shadow:0 20px 48px #0008,0 0 25px #ed163712}
+.creator-card-cover{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:flex-start;overflow:visible;background:radial-gradient(circle at 70% 25%,#81233c,#32101e 55%,#171218);background-size:cover;background-position:center}
+.creator-cover-image{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.creator-cover-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,#09070a10 35%,#09070ad9 100%)}
+.creator-tag{position:absolute;top:12px;right:12px;padding:6px 9px;border:1px solid #ffffff30;border-radius:20px;background:#09070abf;color:#fff;font-size:8px;font-weight:800;letter-spacing:1.2px;backdrop-filter:blur(10px)}
+.creator-avatar-wrap{position:relative;width:66px;height:66px;margin:0 0 -22px 15px;padding:3px;border:2px solid #ed1637;border-radius:50%;background:#120c11;box-shadow:0 5px 18px #0009}
+.creator-card-avatar,.creator-avatar-fallback{display:grid;width:100%;height:100%;object-fit:cover;border-radius:50%;background:linear-gradient(145deg,#6c172d,#1c1019);color:#fff;font-size:19px;font-weight:850;place-items:center}
+.creator-card-body{display:flex;flex:1;flex-direction:column;padding:30px 15px 14px}
+.creator-title-row{display:flex;align-items:center;gap:8px;min-width:0}
+.creator-title-row h3{min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.creator-public-dot{flex:none;color:#ff405b;font-size:9px;text-shadow:0 0 10px #ff405b88}
+.creator-handle{display:block;margin-top:4px;color:#ff7185;font-size:9px;letter-spacing:.2px}
+.creator-bio{display:-webkit-box;min-height:3.3em;margin:11px 0 13px;overflow:hidden;color:#bdb3b9;font-size:10px;line-height:1.65;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.creator-card-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid #ffffff12}
+.creator-post-count{color:#91858d;font-size:9px}
+.creator-card-link{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border:1px solid #ed16376b;border-radius:7px;background:#ed163712;color:#ff7185;font-size:10px;font-weight:800;white-space:nowrap;transition:background .2s,color .2s}
+.creator-card-link:hover{background:#ed1637;color:white}
+.creator-loading{grid-column:1/-1;padding:22px;color:#b9aeb5;text-align:center}
+#creator-grid[aria-busy="true"]{opacity:.7}
+@media(max-width:700px){
+ .creator-card{border-radius:11px}
+ .creator-card-cover{height:150px}
+ .creator-avatar-wrap{width:58px;height:58px;margin-left:11px}
+ .creator-card-body{padding:27px 11px 11px}
+ .creator-title-row h3{font-size:12px}
+ .creator-bio{font-size:9px;min-height:4.8em}
+ .creator-card-link{min-height:36px;padding:0 9px;font-size:9px}
+}
+@media(hover:none){.creator-card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.creator-card,.creator-card-link{transition:none}}
