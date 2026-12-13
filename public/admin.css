@@ -1,23 +1,51 @@
-.admin{max-width:1100px;margin:0 auto;padding:36px 5% 80px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:24px;margin-top:20px}
-.card.narrow{max-width:420px;margin:60px auto}
-.card h2{margin:0 0 16px;font-size:20px}
-.card form{display:grid;gap:14px}
-.card label{display:grid;gap:7px;font-size:12px;color:#bbb}
-.card input{width:100%;padding:12px;background:#0d0d0d;border:1px solid #393939;border-radius:5px;color:#fff;font:13px Inter,Arial}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
-.stat strong{display:block;font-size:26px}
-.stat span{font-size:11px;color:#999}
+.admin{max-width:1180px;margin:0 auto;padding:38px 5% 90px}
+.admin #dash{animation:adminIn .35s ease both}
+@keyframes adminIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{
+  background:linear-gradient(145deg,rgba(22,28,44,.96),rgba(12,15,26,.98));
+  border:1px solid rgba(255,255,255,.09);border-radius:15px;padding:24px;margin-top:20px;
+  box-shadow:0 18px 50px rgba(0,0,0,.2)
+}
+.card.narrow{max-width:440px;margin:62px auto}
+.card h2{margin:0 0 17px;font-size:20px;letter-spacing:-.5px}
+.card form{display:grid;gap:15px}
+.card label{display:grid;gap:8px;font-size:11px;font-weight:650;color:#c2c7d5}
+.card input{
+  width:100%;min-height:44px;padding:0 13px;background:#0a0d17;
+  border:1px solid #31384c;border-radius:8px;color:#fff;font:13px Inter,Arial
+}
+.card input:focus{outline:0;border-color:rgba(255,79,98,.8);box-shadow:0 0 0 3px rgba(255,79,98,.12)}
+.card form .button{width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px}
+.stat{
+  background:linear-gradient(145deg,rgba(25,32,50,.95),rgba(14,18,30,.98));
+  border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:19px;
+  transition:transform .2s ease,border-color .2s ease
+}
+.stat:hover{transform:translateY(-3px);border-color:rgba(255,79,98,.28)}
+.stat strong{display:block;font-size:27px;letter-spacing:-1px}
+.stat span{font-size:10px;color:#9da5b9}
 .row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-.row input{max-width:280px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{color:#999;font-size:11px;font-weight:600}
-select{background:#0d0d0d;color:#fff;border:1px solid #393939;border-radius:5px;padding:6px}
-.msg{font-size:12px;color:#ff7884;min-height:16px;margin:6px 0 0}
-.badge{padding:2px 8px;border-radius:10px;font-size:11px;background:#2a2a2a}
-.badge.active{background:#12351f;color:#6fe39a}
-.badge.suspended,.badge.closed{background:#3a1218;color:#ff7884}
-.brand small{font-size:11px;color:#999;font-weight:600;letter-spacing:1px;margin-left:6px}
+.row input{max-width:300px}
+.table-wrap{overflow-x:auto;border:1px solid rgba(255,255,255,.06);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
+th,td{text-align:left;padding:13px 12px;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap}
+th{color:#9da5b9;font-size:10px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;background:rgba(255,255,255,.025)}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+tbody tr:last-child td{border-bottom:0}
+select{background:#0c101c;color:#f5f5fa;border:1px solid #394157;border-radius:7px;padding:7px 9px;font-size:11px}
+.msg{font-size:11px;color:#ff8997;min-height:16px;margin:7px 0}
+.badge{display:inline-flex;padding:4px 9px;border-radius:30px;font-size:10px;font-weight:750;background:#292f40;color:#c9cede}
+.badge.active{background:rgba(50,170,105,.15);color:#83e0aa}
+.badge.suspended,.badge.closed{background:rgba(255,79,98,.14);color:#ff8997}
+.brand small{font-size:10px;color:#aab0c0;font-weight:700;letter-spacing:1px;margin-left:9px}
+@media(max-width:650px){
+  .admin{padding:24px 4% 65px}
+  .card{padding:18px}
+  .card.narrow{margin:34px auto}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat{padding:15px}
+  .stat strong{font-size:23px}
+  .row input{max-width:100%;width:100%}
+  .card .row h2{margin-bottom:5px}
+}
