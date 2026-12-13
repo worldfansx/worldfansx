@@ -25,7 +25,7 @@ async function requireCreator(req, res, next) {
     );
     const user = rows[0];
     if (!user || user.status !== "active") return res.status(401).json({ error: "Tu sesión no está disponible." });
-    if (user.role !== "creator") return res.status(403).json({ error: "Esta función es solo para creadores." });
+    if (user.role !== "creator") return res.status(403).json({ error: "Esta función es solo para creadores aprobados." });
     req.user = user;
     next();
   } catch (err) {
@@ -42,7 +42,7 @@ router.post("/register", async (req, res, next) => {
   try {
     const email = String(req.body.email || "").trim().toLowerCase();
     const password = String(req.body.password || "");
-    const role = req.body.role === "creator" ? "creator" : "fan";
+    const role = "fan";
 
     if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: "Introduce un correo válido." });
@@ -62,7 +62,7 @@ router.post("/register", async (req, res, next) => {
     const user = result.rows[0];
     setSessionCookie(res, createToken(user));
     return res.status(201).json({
-      message: "Cuenta creada y activada. Ya puedes entrar a WORLDFANSX.",
+      message: "Cuenta de fan creada. Si resides en República Dominicana, puedes solicitar una cuenta de creador desde tu panel.",
       user
     });
   } catch (err) {
@@ -120,52 +120,54 @@ router.get("/me", async (req, res, next) => {
 });
 
 
-// Permite que un fan active voluntariamente su cuenta como creador.
-router.post("/creator/activate", async (req, res, next) => {
+// Solicitud de cuenta de creador: requiere residencia declarada en República Dominicana y aprobación administrativa.
+router.post("/creator/apply", async (req, res, next) => {
   const token = getSessionToken(req);
   if (!token) return res.status(401).json({ error: "Inicia sesión para continuar." });
   let payload;
-  try {
-    payload = jwt.verify(token, process.env.JWT_SECRET, { issuer: "worldfansx" });
-  } catch (err) {
+  try { payload = jwt.verify(token, process.env.JWT_SECRET, { issuer: "worldfansx" }); }
+  catch (err) {
     if (err.name === "JsonWebTokenError" || err.name === "TokenExpiredError") {
       clearSessionCookie(res);
       return res.status(401).json({ error: "Tu sesión venció. Inicia sesión otra vez." });
     }
     return next(err);
   }
-  const client = await db.pool.connect();
   try {
-    await client.query("BEGIN");
-    const result = await client.query("SELECT id, email, role, status FROM users WHERE id = $1 FOR UPDATE", [payload.sub]);
-    const user = result.rows[0];
-    if (!user || user.status !== "active") {
-      await client.query("ROLLBACK");
-      return res.status(403).json({ error: "Tu cuenta no está activa." });
+    const province = String(req.body.province || "").trim();
+    const municipality = String(req.body.municipality || "").trim();
+    const confirmed = req.body.residencyConfirmed === true;
+    if (!confirmed) return res.status(400).json({ error: "Debes confirmar que resides en República Dominicana." });
+    if (province.length < 2 || province.length > 80 || municipality.length < 2 || municipality.length > 80) {
+      return res.status(400).json({ error: "Indica tu provincia y municipio." });
     }
-    if (user.role === "admin") {
-      await client.query("ROLLBACK");
-      return res.status(403).json({ error: "Las cuentas administrativas no pueden cambiar de rol." });
-    }
-    if (user.role === "fan") {
-      await client.query("UPDATE users SET role = $1, updated_at = NOW() WHERE id = $2", ["creator", user.id]);
-    }
-    const base = user.email.split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 24) || "creador";
-    const username = base + "_" + user.id.replace(/-/g, "").slice(0, 10);
-    await client.query(
-      "INSERT INTO creator_profiles (user_id, username, display_name) VALUES ($1, $2, $3) ON CONFLICT (user_id) DO NOTHING",
-      [user.id, username, base]
+    const { rows } = await db.query("SELECT id, role, status FROM users WHERE id=$1", [payload.sub]);
+    const user = rows[0];
+    if (!user || user.status !== "active") return res.status(403).json({ error: "Tu cuenta no está activa." });
+    if (user.role === "admin") return res.status(403).json({ error: "Las cuentas administrativas no pueden solicitar este rol." });
+    if (user.role === "creator") return res.status(409).json({ error: "Tu cuenta ya es de creador." });
+    const result = await db.query(
+      `INSERT INTO creator_applications (user_id, country_code, province, municipality, residency_confirmed)
+       VALUES ($1,'DO',$2,$3,TRUE)
+       ON CONFLICT (user_id) DO UPDATE SET province=EXCLUDED.province, municipality=EXCLUDED.municipality,
+       residency_confirmed=TRUE, status='pending', reviewed_by=NULL, reviewed_at=NULL, review_note=NULL
+       RETURNING id,status`,
+      [user.id, province, municipality]
     );
-    await client.query("COMMIT");
-    return res.json({
-      message: "¡Ya eres creador! Tu panel está listo para configurar tu perfil.",
-      user: { id: user.id, email: user.email, role: "creator", status: user.status }
-    });
+    res.status(201).json({ message: "Solicitud enviada. El equipo revisará que cumplas el requisito de residencia en República Dominicana.", application: result.rows[0] });
+  } catch (err) { next(err); }
+});
+
+router.get("/creator/application", async (req, res, next) => {
+  try {
+    const token = getSessionToken(req);
+    if (!token) return res.status(401).json({ error: "Inicia sesión para continuar." });
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { issuer: "worldfansx" });
+    const { rows } = await db.query("SELECT status,province,municipality,review_note,created_at FROM creator_applications WHERE user_id=$1", [payload.sub]);
+    res.json({ application: rows[0] || null });
   } catch (err) {
-    await client.query("ROLLBACK");
-    return next(err);
-  } finally {
-    client.release();
+    if (err.name === "JsonWebTokenError" || err.name === "TokenExpiredError") return res.status(401).json({ error: "Tu sesión venció." });
+    next(err);
   }
 });
 
