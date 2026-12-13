@@ -9,32 +9,35 @@ const sessionState = document.getElementById("session-state");
 const logoutButton = document.getElementById("logout-button");
 
 function showSession(user) {
+  const authArea = document.getElementById("acceso");
+  if (authArea) authArea.hidden = Boolean(user);
   if (sessionState) sessionState.textContent = user ? "Sesión activa: " + user.email : "";
   if (logoutButton) logoutButton.hidden = !user;
   const navActions = document.querySelector(".home-topbar .nav-actions");
-  if (navActions) {
-    navActions.replaceChildren();
-    if (user) {
-      const accountLink = document.createElement("a");
-      accountLink.className = "login";
-      accountLink.href = user.role === "admin" ? "/admin.html" : user.role === "creator" ? "/cuenta.html" : "/inicio.html";
-      accountLink.textContent = user.role === "admin" ? "Administración" : "Mi cuenta";
-      navActions.appendChild(accountLink);
-      const status = document.createElement("span");
-      status.className = "home-session-email";
-      status.textContent = user.email;
-      navActions.appendChild(status);
-    } else {
-      const loginLink = document.createElement("a");
-      loginLink.className = "login";
-      loginLink.href = "#iniciar-sesion";
-      loginLink.textContent = "Iniciar sesión";
-      const registerLink = document.createElement("a");
-      registerLink.className = "button small";
-      registerLink.href = "#registro";
-      registerLink.textContent = "Registrarse";
-      navActions.append(loginLink, registerLink);
-    }
+  if (!navActions) return;
+  navActions.replaceChildren();
+  if (user) {
+    const accountLink = document.createElement("a");
+    accountLink.className = "login";
+    accountLink.href = user.role === "admin" ? "/admin.html" : user.role === "creator" ? "/cuenta.html" : "/inicio.html";
+    accountLink.textContent = user.role === "admin" ? "Administración" : "Mi cuenta";
+    navActions.appendChild(accountLink);
+    const signOut = document.createElement("button");
+    signOut.className = "button small";
+    signOut.type = "button";
+    signOut.textContent = "Cerrar sesión";
+    signOut.addEventListener("click", logoutSession);
+    navActions.appendChild(signOut);
+  } else {
+    const loginLink = document.createElement("a");
+    loginLink.className = "login";
+    loginLink.href = "#iniciar-sesion";
+    loginLink.textContent = "Iniciar sesión";
+    const registerLink = document.createElement("a");
+    registerLink.className = "button small";
+    registerLink.href = "#registro";
+    registerLink.textContent = "Registrarse";
+    navActions.append(loginLink, registerLink);
   }
 }
 
@@ -90,15 +93,20 @@ loginForm?.addEventListener("submit", async (event) => {
   }
 });
 
-logoutButton?.addEventListener("click", async () => {
+async function logoutSession() {
   try {
     await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
   } finally {
     showSession(null);
+    const authArea = document.getElementById("acceso");
+    if (authArea) authArea.hidden = false;
     if (loginMessage) loginMessage.textContent = "Has cerrado sesión.";
     if (registerMessage) registerMessage.textContent = "";
+    if (typeof showAuth === "function") showAuth("login", false);
+    history.replaceState(null, "", "#iniciar-sesion");
   }
-});
+}
+logoutButton?.addEventListener("click", logoutSession);
 
 async function restoreSession() {
   try {
@@ -157,6 +165,8 @@ restoreSession();
   if(!register||!login)return;
 
   function showAuth(view,focus){
+    var area=document.getElementById("acceso");
+    if(area)area.hidden=false;
     var showLogin=view!=="register";
     register.hidden=showLogin;
     login.hidden=!showLogin;
