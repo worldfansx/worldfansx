@@ -212,6 +212,24 @@ router.put("/creator/profile", requireCreator, async (req, res, next) => {
   }
 });
 
+
+// Perfil público de un creador activo: solo expone datos destinados a mostrarse.
+router.get("/public/:username", async (req, res, next) => {
+  try {
+    const username = String(req.params.username || "").trim().toLowerCase();
+    const { rows } = await db.query(
+      `SELECT cp.username, cp.display_name, cp.bio, cp.avatar_url, cp.cover_url
+       FROM creator_profiles cp
+       JOIN users u ON u.id = cp.user_id
+       WHERE cp.username = $1 AND u.role = 'creator' AND u.status = 'active'
+       LIMIT 1`,
+      [username]
+    );
+    if (!rows[0]) return res.status(404).json({ error: "No encontramos ese perfil de creador." });
+    return res.json({ profile: rows[0] });
+  } catch (err) { next(err); }
+});
+
 router.post("/logout", (_req, res) => {
   clearSessionCookie(res);
   return res.json({ ok: true });
