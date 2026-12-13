@@ -44,7 +44,7 @@ router.post("/register", async (req, res, next) => {
     const password = String(req.body.password || "");
     const role = "fan";
 
-    if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: "Introduce un correo válido." });
     }
     if (password.length < 12) {
