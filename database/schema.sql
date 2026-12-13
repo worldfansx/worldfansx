@@ -21,6 +21,14 @@ CREATE TABLE IF NOT EXISTS creator_profiles (
  monthly_price_cents INTEGER NOT NULL DEFAULT 0 CHECK(monthly_price_cents>=0),currency CHAR(3) NOT NULL DEFAULT 'USD',
  identity_status VARCHAR(24) NOT NULL DEFAULT 'not_started',age_verified_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE TABLE IF NOT EXISTS creator_favorites (
+ fan_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ creator_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ PRIMARY KEY (fan_id, creator_id),
+ CHECK (fan_id <> creator_id)
+);
+CREATE INDEX IF NOT EXISTS idx_creator_favorites_creator ON creator_favorites(creator_id,created_at DESC);
 CREATE TABLE IF NOT EXISTS subscriptions (
  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),fan_id UUID NOT NULL REFERENCES users(id),creator_id UUID NOT NULL REFERENCES users(id),
  provider_subscription_id TEXT UNIQUE,amount_cents INTEGER NOT NULL CHECK(amount_cents>=0),currency CHAR(3) NOT NULL DEFAULT 'USD',
