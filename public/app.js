@@ -123,41 +123,108 @@ restoreSession();
 
 
 
-/* Carga de creadores reales desde el directorio público. */
+/* Directorio de creadores: tarjetas accesibles, visuales y adaptables. */
 (function(){
   var grid=document.getElementById("creator-grid");
   var search=document.getElementById("creator-search");
   if(!grid)return;
-  function make(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+  function make(tag,cls,txt){
+    var node=document.createElement(tag);
+    if(cls)node.className=cls;
+    if(txt!==undefined)node.textContent=txt;
+    return node;
+  }
+  function initials(name){
+    return String(name||"W").trim().split(/\\s+/).slice(0,2).map(function(part){return part.charAt(0);}).join("").toUpperCase()||"W";
+  }
   function load(q){
+    grid.setAttribute("aria-busy","true");
     grid.textContent="Buscando creadores...";
     fetch("/api/auth/creators?search="+encodeURIComponent(q||""),{credentials:"same-origin"})
-      .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudo cargar el directorio.");return d;});})
-      .then(function(d){
+      .then(function(response){
+        return response.json().then(function(data){
+          if(!response.ok)throw new Error(data.error||"No se pudo cargar el directorio.");
+          return data;
+        });
+      })
+      .then(function(data){
         grid.textContent="";
-        if(!d.creators.length){grid.appendChild(make("p","creator-loading","Todavía no hay creadores públicos. ¡Puedes ser el primero!"));return;}
-        d.creators.forEach(function(c){
+        var creators=Array.isArray(data.creators)?data.creators:[];
+        if(!creators.length){
+          grid.appendChild(make("p","creator-loading",q?"No encontramos creadores con esa búsqueda. Prueba con otro nombre.":"Todavía no hay creadores públicos. ¡Puedes ser el primero!"));
+          return;
+        }
+        creators.forEach(function(creator){
           var card=make("article","creator-card");
           var cover=make("div","creator-card-cover");
-          if(c.cover_url)cover.style.backgroundImage="linear-gradient(0deg,#0b090c66,transparent),url("+JSON.stringify(c.cover_url)+")";
-          else cover.style.backgroundImage="linear-gradient(145deg,#4a101f,#171218)";
-          if(c.avatar_url){var avatar=make("img","creator-card-avatar");avatar.src=c.avatar_url;avatar.alt="";cover.appendChild(avatar);}
+          cover.setAttribute("aria-hidden","true");
+          if(creator.cover_url){
+            var coverImage=make("img","creator-cover-image");
+            coverImage.src=creator.cover_url;
+            coverImage.alt="";
+            coverImage.loading="lazy";
+            coverImage.decoding="async";
+            coverImage.onerror=function(){coverImage.remove();};
+            cover.appendChild(coverImage);
+          }
+          var coverShade=make("span","creator-cover-shade");
+          cover.appendChild(coverShade);
+          cover.appendChild(make("span","creator-tag","CREADOR"));
+          var avatarWrap=make("div","creator-avatar-wrap");
+          if(creator.avatar_url){
+            var avatar=make("img","creator-card-avatar");
+            avatar.src=creator.avatar_url;
+            avatar.alt="Foto de perfil de "+(creator.display_name||creator.username||"creador");
+            avatar.loading="lazy";
+            avatar.onerror=function(){
+              var fallback=make("span","creator-avatar-fallback",initials(creator.display_name||creator.username));
+              avatar.replaceWith(fallback);
+            };
+            avatarWrap.appendChild(avatar);
+          }else{
+            avatarWrap.appendChild(make("span","creator-avatar-fallback",initials(creator.display_name||creator.username)));
+          }
+          cover.appendChild(avatarWrap);
           card.appendChild(cover);
           var body=make("div","creator-card-body");
-          body.appendChild(make("h3",null,c.display_name));
-          body.appendChild(make("small",null,"@"+c.username+" · "+c.post_count+" publicaciones"));
-          body.appendChild(make("p",null,c.bio||"Conoce su perfil y descubre su contenido."));
-          var link=make("a","creator-card-link","Ver perfil →");link.href="/creador.html?u="+encodeURIComponent(c.username);body.appendChild(link);
-          card.appendChild(body);grid.appendChild(card);
+          var titleRow=make("div","creator-title-row");
+          titleRow.appendChild(make("h3",null,creator.display_name||creator.username||"Creador"));
+          titleRow.appendChild(make("span","creator-public-dot","●"));
+          body.appendChild(titleRow);
+          body.appendChild(make("small","creator-handle","@"+(creator.username||"creador")));
+          body.appendChild(make("p","creator-bio",creator.bio||"Conoce su perfil y descubre su contenido."));
+          var footer=make("div","creator-card-footer");
+          var count=Number(creator.post_count)||0;
+          footer.appendChild(make("small","creator-post-count",count+" "+(count===1?"publicación":"publicaciones")));
+          var link=make("a","creator-card-link","Ver perfil");
+          link.href="/creador.html?u="+encodeURIComponent(creator.username||"");
+          link.setAttribute("aria-label","Ver el perfil de "+(creator.display_name||creator.username||"este creador"));
+          link.appendChild(make("span",null," →"));
+          footer.appendChild(link);
+          body.appendChild(footer);
+          card.appendChild(body);
+          grid.appendChild(card);
         });
-      }).catch(function(e){grid.textContent=e.message;});
+      })
+      .catch(function(error){
+        grid.textContent=error.message||"No se pudo cargar el directorio. Intenta de nuevo.";
+      })
+      .finally(function(){grid.setAttribute("aria-busy","false");});
   }
   load("");
-  var timer;search&&search.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(function(){load(search.value.trim());},280);});
-  var toggle=document.getElementById("mobile-menu-button"),header=document.querySelector(".home-topbar");
-  toggle&&toggle.addEventListener("click",function(){var open=header.classList.toggle("menu-open");toggle.setAttribute("aria-expanded",String(open));});
+  var timer;
+  if(search)search.addEventListener("input",function(){
+    clearTimeout(timer);
+    timer=setTimeout(function(){load(search.value.trim());},280);
+  });
+  var toggle=document.getElementById("mobile-menu-button");
+  var header=document.querySelector(".home-topbar");
+  if(toggle&&header)toggle.addEventListener("click",function(){
+    var open=header.classList.toggle("menu-open");
+    toggle.setAttribute("aria-expanded",String(open));
+  });
 })();
-
+ 
 /* Alterna registro e inicio de sesión también desde los enlaces del menú. */
 (function(){
   var register=document.getElementById("registro");
