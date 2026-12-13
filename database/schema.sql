@@ -58,6 +58,20 @@ CREATE TABLE IF NOT EXISTS payouts (
  currency CHAR(3) NOT NULL DEFAULT 'USD',status payout_status NOT NULL DEFAULT 'requested',provider_transfer_id TEXT UNIQUE,
  reviewed_by UUID REFERENCES users(id),requested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),paid_at TIMESTAMPTZ
 );
+CREATE TABLE IF NOT EXISTS support_tickets (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ category VARCHAR(40) NOT NULL CHECK(category IN ('account','login','profile','posts','payments','security','other')),
+ subject VARCHAR(120) NOT NULL,
+ message TEXT NOT NULL CHECK(char_length(message) BETWEEN 10 AND 4000),
+ status VARCHAR(24) NOT NULL DEFAULT 'open' CHECK(status IN ('open','in_progress','answered','resolved','closed')),
+ staff_reply TEXT,
+ replied_at TIMESTAMPTZ,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_support_tickets_user_created ON support_tickets(user_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_support_tickets_status_created ON support_tickets(status,created_at DESC);
 CREATE TABLE IF NOT EXISTS reports (
  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),reporter_id UUID NOT NULL REFERENCES users(id),post_id UUID REFERENCES posts(id),
  reported_user_id UUID REFERENCES users(id),reason VARCHAR(80) NOT NULL,details TEXT,status VARCHAR(24) NOT NULL DEFAULT 'open',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
