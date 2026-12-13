@@ -17,7 +17,7 @@ function setSessionCookie(res, token) {
   const secure = isSecureCookie() ? "; Secure" : "";
   res.setHeader("Set-Cookie",
     "wfx_session=" + encodeURIComponent(token) +
-    "; HttpOnly; Path=/; SameSite=Lax; Max-Age=7200" + secure
+    "; HttpOnly; Path=/; SameSite=Lax; Max-Age=2592000" + secure
   );
 }
 
