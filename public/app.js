@@ -9,9 +9,33 @@ const sessionState = document.getElementById("session-state");
 const logoutButton = document.getElementById("logout-button");
 
 function showSession(user) {
-  if (!sessionState) return;
-  sessionState.textContent = user ? "Sesión activa: " + user.email : "";
+  if (sessionState) sessionState.textContent = user ? "Sesión activa: " + user.email : "";
   if (logoutButton) logoutButton.hidden = !user;
+  const navActions = document.querySelector(".home-topbar .nav-actions");
+  if (navActions) {
+    navActions.replaceChildren();
+    if (user) {
+      const accountLink = document.createElement("a");
+      accountLink.className = "login";
+      accountLink.href = user.role === "admin" ? "/admin.html" : "/cuenta.html";
+      accountLink.textContent = user.role === "admin" ? "Administración" : "Mi cuenta";
+      navActions.appendChild(accountLink);
+      const status = document.createElement("span");
+      status.className = "home-session-email";
+      status.textContent = user.email;
+      navActions.appendChild(status);
+    } else {
+      const loginLink = document.createElement("a");
+      loginLink.className = "login";
+      loginLink.href = "#iniciar-sesion";
+      loginLink.textContent = "Iniciar sesión";
+      const registerLink = document.createElement("a");
+      registerLink.className = "button small";
+      registerLink.href = "#registro";
+      registerLink.textContent = "Registrarse";
+      navActions.append(loginLink, registerLink);
+    }
+  }
 }
 
 function goToUserArea(user, messageElement) {
@@ -24,7 +48,7 @@ function goToUserArea(user, messageElement) {
     link.style.textDecoration = "underline";
     messageElement.appendChild(link);
   }
-  window.location.replace(destination);
+  // La autenticación no debe sacar al usuario de la página principal.
 }
 
 async function requestAuth(path, body) {
@@ -89,7 +113,6 @@ async function restoreSession() {
     if (!response.ok) return showSession(null);
     const result = await response.json();
     showSession(result.user);
-    if (result.user) window.location.replace(result.user.role === "admin" ? "/admin.html" : "/cuenta.html");
   } catch (_error) {
     showSession(null);
   }
