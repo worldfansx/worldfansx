@@ -5,13 +5,13 @@ var fanCards=[
 {icon:"♡",title:"Mis suscripciones",description:"Aquí podrás consultar los creadores a los que sigues.",status:"Próximamente"},
 {icon:"☆",title:"Favoritos",description:"Un espacio para tener a mano tus perfiles preferidos.",status:"Próximamente"},
 {icon:"⚙",title:"Mi cuenta",description:"Consulta tu correo y el estado de tu acceso.",status:"Disponible",href:"#cuenta",available:true},
-{icon:"✦",title:"Quiero ser creador",description:"Activa tu espacio de creador y comienza a preparar tu perfil público.",status:"Solicitar aprobación",action:"applyCreator",available:true}
+{icon:"🛠",title:"Soporte técnico",description:"Contacta con nuestro equipo y consulta tus solicitudes.",status:"Abrir soporte",href:"#support-center",available:true},\n{icon:"✦",title:"Quiero ser creador",description:"Activa tu espacio de creador y comienza a preparar tu perfil público.",status:"Solicitar aprobación",action:"applyCreator",available:true}
 ];
 var creatorCards=[
 {icon:"◎",title:"Mi perfil público",description:"Prepara el espacio donde tus fans podrán conocerte.",status:"Disponible",href:"#creator-profile-section",available:true},
 {icon:"▤",title:"Mis publicaciones",description:"Sube fotos y videos, agrega una descripción y administra tu contenido.",status:"Disponible",href:"/publicaciones.html",available:true},
 {icon:"♡",title:"Mis suscriptores",description:"Consulta aquí la comunidad que sigue tu trabajo.",status:"Próximamente"},
-{icon:"▥",title:"Ingresos",description:"Un futuro resumen de tus movimientos y ganancias.",status:"Próximamente"}
+{icon:"▥",title:"Ingresos",description:"Un futuro resumen de tus movimientos y ganancias.",status:"Próximamente"},\n{icon:"🛠",title:"Soporte técnico",description:"Contacta con nuestro equipo y consulta tus solicitudes.",status:"Abrir soporte",href:"#support-center",available:true}
 ];
 function setAvatar(url){var box=$("account-avatar");if(!box)return;box.textContent="";box.style.backgroundImage=url?"url("+JSON.stringify(url)+")":"";box.style.backgroundSize="cover";box.style.backgroundPosition="center";}
 function uploadProfilePhoto(file){var msg=$("profile-photo-message");if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024){msg.textContent="Elige JPG, PNG o WEBP de máximo 5 MB.";return;}msg.textContent="Preparando foto...";fetch("/api/posts/profile-upload-ticket",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({contentType:file.type,size:file.size})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudo preparar la foto.");return d;});}).then(function(ticket){msg.textContent="Subiendo foto...";return fetch(ticket.uploadUrl,{method:"PUT",credentials:"same-origin",headers:{"Content-Type":file.type},body:file}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudo subir la foto.");return ticket;});});}).then(function(ticket){return fetch("/api/posts/profile/confirm",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({uploadToken:ticket.uploadToken})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudo guardar la foto.");return d;});});}).then(function(d){setAvatar(d.avatar_url+"?v="+Date.now());msg.textContent=d.message;}).catch(function(e){msg.textContent=e.message;});}
@@ -33,6 +33,34 @@ item.appendChild(form);
 fetch("/api/auth/creator/application",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.application){status.textContent=d.application.status==="pending"?"Tu solicitud está pendiente de revisión.":d.application.status==="rejected"?"Tu solicitud fue rechazada. Puedes volver a enviarla.":"";if(d.application.status==="pending")send.disabled=true;}}).catch(function(){});
 }
 container.appendChild(item);});}
-fetch("/api/auth/me",{credentials:"same-origin"}).then(function(r){if(!r.ok){window.location.replace("/#iniciar-sesion");throw new Error("No hay una sesión activa.");}return r.json();}).then(function(d){var user=d.user;if(!user){window.location.replace("/#iniciar-sesion");return;}if(user.role==="admin"){window.location.replace("/admin.html");return;}var creator=user.role==="creator";$("account-email").textContent=user.email;if(user.avatar_url)setAvatar(user.avatar_url);$("account-role").textContent=creator?"CREADOR":"FAN";$("account-status").textContent=user.status==="active"?"Activa":user.status;$("welcome-title").innerHTML=creator?"Bienvenido, <em>creador.</em>":"Bienvenido a <em>tu espacio.</em>";$("welcome-description").textContent=creator?"Este es el punto de partida para construir y administrar tu presencia en WORLDFANSX.":"Aquí tienes tu espacio para descubrir creadores y seguir las comunidades que te gustan.";$("panel-title").textContent=creator?"Herramientas para tu comunidad":"Tu experiencia como fan";$("account-message").textContent="Tu cuenta está activa. ¡Qué bueno tenerte aquí!";renderCards(creator?creatorCards:fanCards);if(creator)loadCreatorProfile();}).catch(function(e){if(e.message!=="No hay una sesión activa.")$("account-message").textContent="No se pudo cargar tu cuenta. Vuelve a iniciar sesión.";});
+
+var categoryLabels={account:"Mi cuenta",login:"Inicio de sesión",profile:"Perfil y foto",posts:"Publicaciones",payments:"Pagos y suscripciones",security:"Seguridad",other:"Otro problema"};
+var statusLabels={open:"Abierta",in_progress:"En revisión",answered:"Respondida",resolved:"Resuelta",closed:"Cerrada"};
+function loadSupportTickets(){
+ var list=$("support-ticket-list"),status=$("support-list-status");if(!list||!status)return;
+ status.textContent="Cargando solicitudes...";
+ fetch("/api/auth/support/tickets",{credentials:"same-origin"}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudieron cargar tus solicitudes.");return d;});}).then(function(d){
+  list.textContent="";var tickets=d.tickets||[];
+  if(!tickets.length){status.textContent="Todavía no has enviado solicitudes.";return;}
+  status.textContent=tickets.length+" solicitud"+(tickets.length===1?"":"es");
+  tickets.forEach(function(t){
+   var card=document.createElement("article");card.className="support-ticket";
+   var top=document.createElement("div");top.className="support-ticket-top";
+   var title=document.createElement("h4");title.textContent=t.subject;
+   var badge=document.createElement("span");badge.className="support-ticket-status status-"+t.status;badge.textContent=statusLabels[t.status]||"En proceso";
+   top.append(title,badge);
+   var meta=document.createElement("p");meta.className="support-ticket-meta";meta.textContent=(categoryLabels[t.category]||"Soporte")+" · "+new Date(t.created_at).toLocaleString();
+   var message=document.createElement("p");message.className="support-ticket-message";message.textContent=t.message;
+   card.append(top,meta,message);
+   if(t.staff_reply){var reply=document.createElement("div");reply.className="support-ticket-reply";var label=document.createElement("strong");label.textContent="Respuesta del equipo";var body=document.createElement("p");body.textContent=t.staff_reply;reply.append(label,body);card.append(reply);}
+   list.append(card);
+  });
+ }).catch(function(e){status.textContent=e.message;});
+}
+$("support-form").addEventListener("submit",function(e){
+ e.preventDefault();var button=$("support-submit"),status=$("support-form-status");button.disabled=true;status.textContent="Enviando solicitud...";
+ fetch("/api/auth/support/tickets",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({category:$("support-category").value,subject:$("support-subject").value,message:$("support-message").value})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudo enviar la solicitud.");return d;});}).then(function(d){status.textContent=d.message;$("support-form").reset();loadSupportTickets();}).catch(function(err){status.textContent=err.message;}).finally(function(){button.disabled=false;});
+});
+\nfetch("/api/auth/me",{credentials:"same-origin"}).then(function(r){if(!r.ok){window.location.replace("/#iniciar-sesion");throw new Error("No hay una sesión activa.");}return r.json();}).then(function(d){var user=d.user;if(!user){window.location.replace("/#iniciar-sesion");return;}if(user.role==="admin"){window.location.replace("/admin.html");return;}var creator=user.role==="creator";$("account-email").textContent=user.email;if(user.avatar_url)setAvatar(user.avatar_url);$("account-role").textContent=creator?"CREADOR":"FAN";$("account-status").textContent=user.status==="active"?"Activa":user.status;$("welcome-title").innerHTML=creator?"Bienvenido, <em>creador.</em>":"Bienvenido a <em>tu espacio.</em>";$("welcome-description").textContent=creator?"Este es el punto de partida para construir y administrar tu presencia en WORLDFANSX.":"Aquí tienes tu espacio para descubrir creadores y seguir las comunidades que te gustan.";$("panel-title").textContent=creator?"Herramientas para tu comunidad":"Tu experiencia como fan";$("account-message").textContent="Tu cuenta está activa. ¡Qué bueno tenerte aquí!";renderCards(creator?creatorCards:fanCards);if(creator)loadCreatorProfile();loadSupportTickets();}).catch(function(e){if(e.message!=="No hay una sesión activa.")$("account-message").textContent="No se pudo cargar tu cuenta. Vuelve a iniciar sesión.";});
 $("logout-button").addEventListener("click",function(){fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"}).finally(function(){window.location.assign("/#iniciar-sesion");});});
 })();
