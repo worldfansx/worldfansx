@@ -3,3 +3,7 @@
 
 #creator-favorite{border:1px solid rgba(229,9,47,.65);background:rgba(229,9,47,.16);color:#fff;cursor:pointer}
 #creator-favorite:disabled{opacity:.55;cursor:wait}
+
+.post-report-button,.report-profile-button{border:1px solid #68404a;background:transparent;color:#ff8292;border-radius:6px;padding:8px 11px;font-size:10px;font-weight:750;cursor:pointer}
+.post-report-button{margin:0 13px 13px}
+.report-profile-button{border-color:#68404a!important;background:transparent!important;color:#ff8292!important}
