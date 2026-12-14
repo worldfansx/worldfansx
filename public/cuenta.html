@@ -8,12 +8,13 @@
   <title>WORLDFANSX · Mi espacio</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/cuenta.css?v=20261214-favorites">
-  <script src="/cuenta.js?v=20261214-favorites" defer></script>
+  <link rel="stylesheet" href="/cuenta.css?v=20261214-mobile-nav">
+  <script src="/cuenta.js?v=20261214-mobile-nav" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/inicio.html"><span>WORLD</span>FANS<span class="x">X</span></a>
+    <nav class="account-nav" aria-label="Navegación de cuenta"><a href="/inicio.html">⌂ Inicio</a><a href="#dashboard-cards">▦ Mi panel</a><a href="#support-center">✉ Soporte</a></nav>
     <div class="nav-actions">
       <a class="login" href="/inicio.html">Inicio</a>
       <button id="logout-button" class="button small" type="button">Cerrar sesión</button>
@@ -110,6 +111,8 @@
       </div>
     </section>
   </main>
+
+  <nav class="mobile-account-nav" aria-label="Navegación rápida"><a href="/inicio.html"><span aria-hidden="true">⌂</span><small>Inicio</small></a><a class="selected" href="#dashboard-cards"><span aria-hidden="true">▦</span><small>Panel</small></a><a href="#support-center"><span aria-hidden="true">✉</span><small>Soporte</small></a></nav>
 
   <footer>
     <a class="brand" href="/inicio.html"><span>WORLD</span>FANS<span class="x">X</span></a>
