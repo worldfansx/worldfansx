@@ -2,6 +2,8 @@
 var $=function(id){return document.getElementById(id);},year=$("year");if(year)year.textContent=new Date().getFullYear();
 var fanCards=[
 {icon:"⌕",title:"Explorar creadores",description:"Descubre perfiles y encuentra nuevas comunidades.",status:"Disponible",href:"/#creadores",available:true},
+{icon:"✉",title:"Mensajes privados",description:"Envía y recibe mensajes de fans y creadores.",status:"Abrir mensajes",href:"#messages-center",available:true},
+{icon:"♢",title:"Notificaciones",description:"Consulta avisos y mensajes nuevos de tu comunidad.",status:"Ver notificaciones",href:"#notifications-center",available:true},
 {icon:"♡",title:"Mis suscripciones",description:"Aquí podrás consultar los creadores a los que sigues.",status:"Próximamente"},
 {icon:"☆",title:"Favoritos",description:"Encuentra rápidamente los creadores que guardaste.",status:"Ver favoritos",href:"#favorite-creators",available:true},
 {icon:"⚙",title:"Mi cuenta",description:"Consulta tu correo y el estado de tu acceso.",status:"Disponible",href:"#cuenta",available:true},
@@ -11,6 +13,8 @@ var fanCards=[
 var creatorCards=[
 {icon:"◎",title:"Mi perfil público",description:"Prepara el espacio donde tus fans podrán conocerte.",status:"Disponible",href:"#creator-profile-section",available:true},
 {icon:"▤",title:"Mis publicaciones",description:"Sube fotos y videos, agrega una descripción y administra tu contenido.",status:"Disponible",href:"/publicaciones.html",available:true},
+{icon:"✉",title:"Mensajes privados",description:"Conversa directamente con fans y creadores.",status:"Abrir mensajes",href:"#messages-center",available:true},
+{icon:"♢",title:"Notificaciones",description:"Mantente al día con los mensajes y avisos.",status:"Ver notificaciones",href:"#notifications-center",available:true},
 {icon:"♡",title:"Mis suscriptores",description:"Consulta aquí la comunidad que sigue tu trabajo.",status:"Próximamente"},
 {icon:"▥",title:"Ingresos",description:"Consulta pagos confirmados y el estado de tus retiros.",status:"Ver ingresos",href:"#creator-earnings",available:true},
 {icon:"🛠",title:"Soporte técnico",description:"Contacta con nuestro equipo y consulta tus solicitudes.",status:"Abrir soporte",href:"#support-center",available:true}
@@ -154,7 +158,7 @@ function loadNotifications(){
   list.textContent="";var items=d.notifications||[],count=Number(d.unreadCount)||0;
   $("notification-unread-count").textContent=count?"("+count+" sin leer)":"";
   if(!items.length){status.textContent="Todavía no tienes notificaciones.";return;}
-  status.textContent=items.length+" notificación"+(items.length===1:"":"es");
+  status.textContent=items.length+" notificación"+(items.length===1?"":"es");
   items.forEach(function(item){
    var card=document.createElement("article");card.className="notification-item"+(item.read_at?"":" unread");
    var title=document.createElement("strong");title.textContent=item.title;
