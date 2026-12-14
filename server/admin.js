@@ -34,6 +34,50 @@ router.use(requireAdmin);
 
 router.get("/me", (req, res) => res.json({ email: req.admin.email, role: req.admin.role }));
 
+let adminNotificationsSchemaPromise;
+async function ensureAdminNotifications(req,res,next){
+  try{
+    if(!adminNotificationsSchemaPromise) adminNotificationsSchemaPromise=db.query(`
+      CREATE TABLE IF NOT EXISTS notifications (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        actor_id UUID REFERENCES users(id) ON DELETE SET NULL,
+        type VARCHAR(32) NOT NULL,
+        title VARCHAR(120) NOT NULL,
+        body VARCHAR(240) NOT NULL,
+        target_url TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        read_at TIMESTAMPTZ
+      );
+      CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id,created_at DESC);
+    `).catch(err=>{adminNotificationsSchemaPromise=null;throw err;});
+    await adminNotificationsSchemaPromise;
+    next();
+  }catch(err){next(err);}
+}
+
+router.get("/notifications", ensureAdminNotifications, async(req,res,next)=>{
+  try{
+    const {rows}=await db.query(
+      "SELECT n.id,n.type,n.title,n.body,n.target_url,n.created_at,n.read_at,u.email AS actor_email FROM notifications n LEFT JOIN users u ON u.id=n.actor_id WHERE n.user_id=$1 ORDER BY n.created_at DESC LIMIT 50",
+      [req.admin.id]
+    );
+    res.json({notifications:rows,unreadCount:rows.filter(n=>!n.read_at).length});
+  }catch(err){next(err);}
+});
+
+router.patch("/notifications/:id/read", ensureAdminNotifications, async(req,res,next)=>{
+  try{
+    const {rowCount}=await db.query(
+      "UPDATE notifications SET read_at=COALESCE(read_at,NOW()) WHERE id=$1 AND user_id=$2",
+      [req.params.id,req.admin.id]
+    );
+    if(!rowCount)return res.status(404).json({error:"No encontramos esa notificación."});
+    res.json({ok:true});
+  }catch(err){if(err.code==="22P02")return res.status(400).json({error:"Notificación no válida."});next(err);}
+});
+
+
 router.get("/stats", async (_req, res, next) => {
   try {
     const [users, byRole, byStatus, subs, tx, posts, reports, payouts] = await Promise.all([
