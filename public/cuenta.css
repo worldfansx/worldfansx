@@ -85,3 +85,18 @@
 .earnings-card small{font-size:10px;color:#9fa8ae;line-height:1.5}
 .earnings-disclaimer{margin:16px 0 0}
 @media(max-width:650px){.creator-earnings{padding:20px 15px}}
+
+/* Jerarquía visual e iconografía consistente del panel */
+.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dashboard-tile{min-height:184px;padding:22px}
+.tile-icon{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,83,104,.22);background:linear-gradient(145deg,rgba(229,9,47,.2),rgba(229,9,47,.06));font-size:21px;box-shadow:inset 0 1px rgba(255,255,255,.06)}
+.dashboard-tile h3{font-size:16px;letter-spacing:-.02em}
+.dashboard-tile p{max-width:42ch}
+.tile-status{display:inline-flex;align-items:center;gap:7px}
+.tile-status:before{content:"";width:6px;height:6px;border-radius:50%;background:#8d969c}
+.dashboard-tile.available .tile-status:before{background:#65c78a;box-shadow:0 0 0 3px rgba(101,199,138,.12)}
+.creator-earnings,.favorite-center,.support-center,.creator-editor{scroll-margin-top:26px}
+.support-center{margin-top:36px;padding:clamp(20px,4vw,30px);border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#15191d,#101316)}
+.support-heading h2{font-size:clamp(24px,4vw,32px);margin:8px 0}
+.support-heading>p:last-child{max-width:620px;color:#aeb7bd;font-size:12px;line-height:1.7}
+@media(max-width:650px){.dashboard-grid{grid-template-columns:1fr;gap:12px}.dashboard-tile{min-height:150px;padding:19px}.tile-icon{width:42px;height:42px}}
