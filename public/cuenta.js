@@ -128,11 +128,15 @@ $("support-form").addEventListener("submit",function(e){
 
 
 var activeConversationId=null;
+function setNavUnread(ids,count){
+ var value=count>99?"99+":count>0?String(count):"";
+ ids.forEach(function(id){var node=$(id);if(node){node.textContent=value;node.hidden=!value;}});
+}
 function loadConversations(){
  var list=$("conversation-list"),status=$("conversation-status");if(!list||!status)return;
  status.textContent="Cargando conversaciones...";
  fetch("/api/auth/messages/conversations",{credentials:"same-origin"}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudieron cargar los mensajes.");return d;});}).then(function(d){
-  list.textContent="";var items=d.conversations||[];
+  list.textContent="";var items=d.conversations||[];var unread=items.reduce(function(total,item){return total+Number(item.unread_count||0);},0);setNavUnread(["desktop-message-badge","mobile-message-badge"],unread);
   if(!items.length){status.textContent="Todavía no tienes conversaciones. Escribe el usuario de un fan o creador para iniciar una.";return;}
   status.textContent=items.length+" conversación"+(items.length===1?"":"es");
   items.forEach(function(item){
@@ -155,7 +159,7 @@ function openConversation(id,name){
 function loadNotifications(){
  var list=$("notification-list"),status=$("notification-status");if(!list||!status)return;
  fetch("/api/auth/notifications",{credentials:"same-origin"}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudieron cargar las notificaciones.");return d;});}).then(function(d){
-  list.textContent="";var items=d.notifications||[],count=Number(d.unreadCount)||0;
+  list.textContent="";var items=d.notifications||[],count=Number(d.unreadCount)||0;setNavUnread(["desktop-notification-badge","mobile-notification-badge"],count);
   $("notification-unread-count").textContent=count?"("+count+" sin leer)":"";
   if(!items.length){status.textContent="Todavía no tienes notificaciones.";return;}
   status.textContent=items.length+" notificación"+(items.length===1?"":"es");
