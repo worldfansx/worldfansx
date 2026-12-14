@@ -111,14 +111,22 @@ router.get("/stats", async (_req, res, next) => {
 router.get("/users", async (req, res, next) => {
   try {
     const search = String(req.query.search || "").trim().toLowerCase();
+    const role = String(req.query.role || "");
+    const status = String(req.query.status || "");
+    const allowedRoles = ["fan","creator","admin"];
+    const allowedStatuses = ["pending","active","suspended","closed"];
+    if(role && !allowedRoles.includes(role))return res.status(400).json({error:"Filtro de rol no válido."});
+    if(status && !allowedStatuses.includes(status))return res.status(400).json({error:"Filtro de estado no válido."});
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 200);
     const { rows } = await db.query(
       `SELECT id, email, role, status, email_verified_at, created_at
        FROM users
        WHERE ($1 = '' OR email ILIKE '%' || $1 || '%')
+         AND ($2 = '' OR role = $2)
+         AND ($3 = '' OR status = $3)
        ORDER BY created_at DESC
-       LIMIT $2`,
-      [search, limit]
+       LIMIT $4`,
+      [search, role, status, limit]
     );
     res.json({ users: rows });
   } catch (err) {
