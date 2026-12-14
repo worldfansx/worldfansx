@@ -261,7 +261,7 @@ router.get("/support/tickets", async (req,res,next) => {
   } catch(err){next(err);}
 });
 
-router.patch("/support/tickets/:id", express.json({limit:"10kb"}), async (req,res,next) => {
+router.patch("/support/tickets/:id", ensureAdminNotifications, express.json({limit:"10kb"}), async (req,res,next) => {
   try {
     const status=String(req.body.status||"");
     const reply=String(req.body.reply||"").trim();
@@ -274,12 +274,22 @@ router.patch("/support/tickets/:id", express.json({limit:"10kb"}), async (req,re
          replied_at=CASE WHEN $2<>'' THEN NOW() ELSE replied_at END,
          updated_at=NOW()
        WHERE id=$3
-       RETURNING id,status,staff_reply,replied_at,updated_at`,
+       RETURNING id,user_id,status,staff_reply,replied_at,updated_at`,
       [status,reply,req.params.id]
     );
     if(!rows[0])return res.status(404).json({error:"Solicitud de soporte no encontrada."});
-    console.log("AUDIT admin="+req.admin.email+" updated support ticket="+rows[0].id+" status="+status);
-    res.json({ticket:rows[0]});
+    const ticket=rows[0];
+    const statusLabels={open:"abierta",in_progress:"en revisión",answered:"respondida",resolved:"resuelta",closed:"cerrada"};
+    const notificationTitle=reply?"Soporte respondió tu solicitud":"Actualización de tu solicitud de soporte";
+    const notificationBody=reply?reply.slice(0,240):"El estado de tu solicitud ahora es: "+(statusLabels[status]||status)+".";
+    try{
+      await db.query(
+        "INSERT INTO notifications(user_id,actor_id,type,title,body,target_url) VALUES($1,$2,'support_reply',$3,$4,$5)",
+        [ticket.user_id,req.admin.id,notificationTitle,notificationBody,"/cuenta.html#support-center"]
+      );
+    }catch(notificationError){console.error("Could not notify support requester:",notificationError);}
+    console.log("AUDIT admin="+req.admin.email+" updated support ticket="+ticket.id+" status="+status);
+    res.json({ticket});
   } catch(err){if(err.code==="22P02")return res.status(400).json({error:"ID de solicitud no válido."});next(err);}
 });
 
