@@ -58,3 +58,5 @@
 .admin-notification-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#e5092f;color:#fff;font-size:9px;font-weight:800}.admin-notification-unread{border-color:rgba(229,9,47,.55);background:linear-gradient(110deg,#1b1016,#100e12)}.admin-notification-unread .support-admin-head strong{color:#ff7188}
 
 .user-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.user-filters select{height:37px;min-width:135px;padding:0 10px;border:1px solid #40323a;border-radius:7px;background:#0b090d;color:#eee;font-size:10px}.user-filters input{min-width:190px}@media(max-width:700px){.user-filters{display:grid;width:100%;grid-template-columns:1fr}.user-filters input,.user-filters select{width:100%;min-width:0}}
+
+.admin-nav a{display:flex;align-items:center;gap:12px}.admin-nav a>.ui-icon{width:18px;height:18px;flex:0 0 18px;color:#ff5368}.admin-nav a.active>.ui-icon{color:#fff}.admin-notification-badge{margin-left:auto}
