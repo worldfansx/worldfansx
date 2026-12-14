@@ -490,6 +490,8 @@ router.post("/messages", ensureMessagingSchema, requireSupportUser, async(req,re
   const body=String(req.body.body||"").trim();
   if(!username)return res.status(400).json({error:"Escribe el usuario destinatario."});
   if(body.length<1||body.length>3000)return res.status(400).json({error:"El mensaje debe tener entre 1 y 3,000 caracteres."});
+  const recent=await db.query("SELECT COUNT(*)::int AS total FROM direct_messages WHERE sender_id=$1 AND created_at>NOW()-INTERVAL '1 hour'",[req.user.id]);
+  if(recent.rows[0].total>=30)return res.status(429).json({error:"Has enviado muchos mensajes en poco tiempo. Inténtalo más tarde."});
   const found=await db.query(`SELECT u.id FROM users u LEFT JOIN creator_profiles cp ON cp.user_id=u.id
    WHERE (cp.username=$1 OR lower(split_part(u.email,'@',1))=$1) AND u.status='active' AND u.role IN ('fan','creator') LIMIT 1`,[username]);
   const recipient=found.rows[0];
