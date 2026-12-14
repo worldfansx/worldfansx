@@ -14,7 +14,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="/inicio.html"><span>WORLD</span>FANS<span class="x">X</span></a>
-    <nav class="account-nav" aria-label="Navegación de cuenta"><a href="/inicio.html">⌂ Inicio</a><a href="#dashboard-cards">▦ Mi panel</a><a href="#messages-center">✉ Mensajes</a><a href="#notifications-center">♢ Avisos</a><a href="#support-center">⚙ Soporte</a></nav>
+    <nav class="account-nav" aria-label="Navegación de cuenta"><a href="/inicio.html">⌂ Inicio</a><a href="#dashboard-cards">▦ Mi panel</a><a href="#messages-center">✉ Mensajes <span class="nav-unread" id="desktop-message-badge"></span></a><a href="#notifications-center">♢ Avisos <span class="nav-unread" id="desktop-notification-badge"></span></a><a href="#support-center">⚙ Soporte</a></nav>
     <div class="nav-actions">
       <a class="login" href="/inicio.html">Inicio</a>
       <button id="logout-button" class="button small" type="button">Cerrar sesión</button>
@@ -126,7 +126,7 @@
     </section>
   </main>
 
-  <nav class="mobile-account-nav" aria-label="Navegación rápida"><a href="/inicio.html"><span aria-hidden="true">⌂</span><small>Inicio</small></a><a class="selected" href="#dashboard-cards"><span aria-hidden="true">▦</span><small>Panel</small></a><a href="#messages-center"><span aria-hidden="true">✉</span><small>Mensajes</small></a><a href="#notifications-center"><span aria-hidden="true">♢</span><small>Avisos</small></a><a href="#support-center"><span aria-hidden="true">⚙</span><small>Soporte</small></a></nav>
+  <nav class="mobile-account-nav" aria-label="Navegación rápida"><a href="/inicio.html"><span aria-hidden="true">⌂</span><small>Inicio</small></a><a class="selected" href="#dashboard-cards"><span aria-hidden="true">▦</span><small>Panel</small></a><a href="#messages-center"><span aria-hidden="true">✉</span><small>Mensajes</small><b class="nav-unread" id="mobile-message-badge"></b></a><a href="#notifications-center"><span aria-hidden="true">♢</span><small>Avisos</small><b class="nav-unread" id="mobile-notification-badge"></b></a><a href="#support-center"><span aria-hidden="true">⚙</span><small>Soporte</small></a></nav>
 
   <footer>
     <a class="brand" href="/inicio.html"><span>WORLD</span>FANS<span class="x">X</span></a>
