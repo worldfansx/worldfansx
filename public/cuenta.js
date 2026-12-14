@@ -20,7 +20,7 @@ function uploadProfilePhoto(file){var msg=$("profile-photo-message");if(!file)re
 $("profile-photo-input").addEventListener("change",function(e){uploadProfilePhoto(e.target.files&&e.target.files[0]);e.target.value="";});
 function loadCreatorProfile(){var section=$("creator-profile-section");section.hidden=false;fetch("/api/auth/creator/profile",{credentials:"same-origin"}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudo cargar el perfil.");return d;});}).then(function(d){$("creator-display-name").value=d.profile.display_name||"";$("creator-username").value=d.profile.username||"";
 $("creator-bio").value=d.profile.bio||"";
-var coverPreview=$("creator-cover-preview");if(coverPreview&&d.profile.cover_url)coverPreview.style.backgroundImage="url("+JSON.stringify(d.profile.cover_url)+"?v="+Date.now()+")";
+var coverPreview=$("creator-cover-preview");if(coverPreview&&d.profile.cover_url)coverPreview.style.backgroundImage="url("+JSON.stringify(d.profile.cover_url+"?v="+Date.now())+")";
 var link=$("creator-public-link");link.href="/creador.html?u="+encodeURIComponent(d.profile.username);link.hidden=false;}).catch(function(e){$("creator-profile-message").textContent=e.message;});}
 
 function uploadCreatorCover(){
@@ -33,7 +33,7 @@ function uploadCreatorCover(){
   return fetch(ticket.uploadUrl,{method:"PUT",credentials:"same-origin",headers:{"Content-Type":file.type},body:file}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudo subir la portada.");return ticket;});});
  }).then(function(ticket){
   return fetch("/api/posts/cover/confirm",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({uploadToken:ticket.uploadToken})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudo guardar la portada.");return d;});});
- }).then(function(d){var preview=$("creator-cover-preview");preview.style.backgroundImage="url("+JSON.stringify(d.cover_url)+"?v="+Date.now()+")";msg.textContent=d.message;input.value="";}).catch(function(e){msg.textContent=e.message;}).finally(function(){button.disabled=false;});
+ }).then(function(d){var preview=$("creator-cover-preview");preview.style.backgroundImage="url("+JSON.stringify(d.cover_url+"?v="+Date.now())+")";msg.textContent=d.message;input.value="";}).catch(function(e){msg.textContent=e.message;}).finally(function(){button.disabled=false;});
 }
 $("creator-cover-upload").addEventListener("click",uploadCreatorCover);
 $("creator-profile-form").addEventListener("submit",function(e){e.preventDefault();var msg=$("creator-profile-message"),button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;msg.textContent="Guardando...";fetch("/api/auth/creator/profile",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({display_name:$("creator-display-name").value,username:$("creator-username").value,bio:$("creator-bio").value})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"No se pudo guardar.");return d;});}).then(function(d){msg.textContent=d.message;var link=$("creator-public-link");link.href="/creador.html?u="+encodeURIComponent(d.profile.username);link.hidden=false;}).catch(function(e){msg.textContent=e.message;}).finally(function(){button.disabled=false;});});
