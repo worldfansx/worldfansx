@@ -101,3 +101,36 @@ CREATE INDEX IF NOT EXISTS idx_creator_applications_status ON creator_applicatio
 ALTER TABLE creator_profiles ADD COLUMN IF NOT EXISTS country_code CHAR(2) NOT NULL DEFAULT 'DO';
 
 ALTER TABLE creator_profiles ADD COLUMN IF NOT EXISTS cover_storage_key TEXT;
+
+
+-- Mensajería privada y notificaciones de WORLDFANSX.
+CREATE TABLE IF NOT EXISTS conversations (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ participant_low UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ participant_high UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ CHECK(participant_low < participant_high),
+ UNIQUE(participant_low,participant_high)
+);
+CREATE TABLE IF NOT EXISTS direct_messages (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ conversation_id UUID NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+ sender_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ body TEXT NOT NULL CHECK(char_length(body) BETWEEN 1 AND 3000),
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ read_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_direct_messages_conversation ON direct_messages(conversation_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS notifications (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ actor_id UUID REFERENCES users(id) ON DELETE SET NULL,
+ type VARCHAR(32) NOT NULL,
+ title VARCHAR(120) NOT NULL,
+ body VARCHAR(240) NOT NULL,
+ target_url TEXT,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ read_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id,created_at DESC);
