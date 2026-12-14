@@ -138,7 +138,7 @@ function loadConversations(){
   items.forEach(function(item){
    var button=document.createElement("button");button.type="button";button.className="conversation-item";button.textContent=(item.display_name||item.other_email||"Usuario")+(item.username?" · @"+item.username:"")+" — "+(item.last_message||"Sin mensajes");
    if(Number(item.unread_count)>0){var badge=document.createElement("span");badge.className="message-unread";badge.textContent=String(item.unread_count);button.appendChild(badge);}
-   button.addEventListener("click",function(){openConversation(item.id,item.display_name||item.other_email);});list.appendChild(button);
+   button.addEventListener("click",function(){var recipientName=item.username||(item.other_email||"").split("@")[0];$("message-username").value=recipientName;openConversation(item.id,item.display_name||item.other_email);});list.appendChild(button);
   });
  }).catch(function(e){status.textContent=e.message;});
 }
