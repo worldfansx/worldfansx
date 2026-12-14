@@ -424,7 +424,7 @@ router.get("/favorites", requireFan, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-router.post("/favorites/:username", requireFan, async (req, res, next) => {
+router.post("/favorites/:username", ensureMessagingSchema, requireFan, async (req, res, next) => {
   try {
     const username = String(req.params.username || "").trim().toLowerCase();
     const { rows } = await db.query(
@@ -436,10 +436,16 @@ router.post("/favorites/:username", requireFan, async (req, res, next) => {
       [username]
     );
     if (!rows[0]) return res.status(404).json({ error: "No encontramos ese creador." });
-    await db.query(
-      "INSERT INTO creator_favorites (fan_id, creator_id) VALUES ($1, $2) ON CONFLICT (fan_id, creator_id) DO NOTHING",
+    const saved = await db.query(
+      "INSERT INTO creator_favorites (fan_id, creator_id) VALUES ($1, $2) ON CONFLICT (fan_id, creator_id) DO NOTHING RETURNING creator_id",
       [req.user.id, rows[0].user_id]
     );
+    if (saved.rowCount) {
+      await db.query(
+        "INSERT INTO notifications (user_id, actor_id, type, title, body, target_url) VALUES ($1, $2, 'new_favorite', 'Nuevo favorito', 'Un fan guardó tu perfil en favoritos.', '/cuenta.html#notifications-center')",
+        [rows[0].user_id, req.user.id]
+      );
+    }
     res.status(200).json({ ok: true, saved: true, username });
   } catch (err) { next(err); }
 });
