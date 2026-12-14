@@ -7,6 +7,26 @@ const { S3Client, PutObjectCommand, HeadObjectCommand, GetObjectCommand, DeleteO
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const router = express.Router();
 const MAX_BYTES = 100 * 1024 * 1024;
+let notificationSchemaPromise;
+async function ensureNotificationSchema(){
+  if(!notificationSchemaPromise){
+    notificationSchemaPromise=db.query(`
+      CREATE TABLE IF NOT EXISTS notifications (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        actor_id UUID REFERENCES users(id) ON DELETE SET NULL,
+        type VARCHAR(32) NOT NULL,
+        title VARCHAR(120) NOT NULL,
+        body VARCHAR(240) NOT NULL,
+        target_url TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        read_at TIMESTAMPTZ
+      );
+      CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id,created_at DESC);
+    `).catch(err=>{notificationSchemaPromise=null;throw err;});
+  }
+  await notificationSchemaPromise;
+}
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 const AVATAR_TYPES = { 'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp' };
 const TYPES = { "image/jpeg":"jpg", "image/png":"png", "image/webp":"webp", "image/gif":"gif", "video/mp4":"mp4", "video/webm":"webm", "video/quicktime":"mov" };
@@ -91,6 +111,22 @@ router.post("/",requireCreator,async(req,res,next)=>{
     if(Number(head.ContentLength)!==ticket.size||head.ContentType!==ticket.contentType) return res.status(400).json({error:"No pudimos verificar el archivo subido."});
     const result=await db.query("INSERT INTO posts (creator_id,caption,media_storage_key,visibility,published_at) VALUES ($1,$2,$3,$4,NOW()) RETURNING id,caption,media_storage_key,visibility,published_at,created_at",[req.user.id,caption,ticket.key,visibility]);
     const post=result.rows[0];
+    await ensureNotificationSchema();
+    const creator=await db.query("SELECT username FROM creator_profiles WHERE user_id=$1 LIMIT 1",[req.user.id]);
+    const username=creator.rows[0]?.username;
+    if(username){
+      const preview=caption?caption.slice(0,180):"Hay contenido nuevo disponible.";
+      await db.query(`
+        INSERT INTO notifications(user_id,actor_id,type,title,body,target_url)
+        SELECT recipients.user_id,$1,'new_post','Nueva publicación',$2,$3
+        FROM (
+          SELECT fan_id AS user_id FROM subscriptions WHERE creator_id=$1 AND status='active'
+          UNION
+          SELECT fan_id AS user_id FROM creator_favorites WHERE creator_id=$1 AND $4='public'
+        ) recipients
+        WHERE recipients.user_id<>$1
+      `,[req.user.id,preview,"/creador.html?u="+encodeURIComponent(username),visibility]);
+    }
     res.status(201).json({message:"¡Tu publicación ya está lista!",post:{...post,media_url:await signedMedia(post.media_storage_key),media_type:ticket.contentType}});
   } catch(err) {
     if(err.name==="NotFound"||err.$metadata?.httpStatusCode===404) return res.status(400).json({error:"Primero termina de subir el archivo."});
