@@ -8,8 +8,8 @@
   <title>WORLDFANSX · Mi espacio</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/cuenta.css?v=20261213-support">
-  <script src="/cuenta.js?v=20261213-support" defer></script>
+  <link rel="stylesheet" href="/cuenta.css?v=20261213-cover">
+  <script src="/cuenta.js?v=20261213-cover" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -60,6 +60,15 @@
             <label>Nombre público<input id="creator-display-name" name="display_name" maxlength="80" required placeholder="Cómo te conocerán tus fans"></label>
             <label>Nombre de usuario<input id="creator-username" name="username" minlength="3" maxlength="30" pattern="[a-zA-Z0-9_]+" required placeholder="tu_usuario"></label>
             <label>Biografía<textarea id="creator-bio" name="bio" maxlength="500" rows="4" placeholder="Cuéntale al mundo sobre ti"></textarea></label>
+
+            <div class="cover-upload-tools">
+              <label for="creator-cover-input">Foto de portada</label>
+              <input id="creator-cover-input" type="file" accept="image/jpeg,image/png,image/webp">
+              <small>JPG, PNG o WEBP · Máximo 5 MB</small>
+              <div id="creator-cover-preview" class="creator-cover-preview" aria-label="Vista previa de portada"></div>
+              <button id="creator-cover-upload" class="button small" type="button">Actualizar portada</button>
+              <p id="creator-cover-message" role="status"></p>
+            </div>
             <button class="button" type="submit">Guardar mi perfil</button>
             <p id="creator-profile-message" role="status"></p>
           </form>
