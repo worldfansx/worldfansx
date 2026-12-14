@@ -42,6 +42,7 @@
       loadUsers();
       loadReports();
       loadApplications();
+      loadSupportTickets();
     }).catch(function () { logout(false); });
   }
 
@@ -136,6 +137,41 @@
     }).catch(function(e){$("applications-msg").textContent=e.message;});
   }
 
+
+  function loadSupportTickets() {
+    api("/api/admin/support/tickets").then(function (d) {
+      var box = $("support-admin-list"); box.textContent = "";
+      $("support-admin-msg").textContent = d.tickets.length ? d.tickets.length + " solicitud(es) para revisar." : "No hay solicitudes de soporte.";
+      d.tickets.forEach(function (t) {
+        var card = el("article", undefined, "support-admin-ticket");
+        var head = el("div", undefined, "support-admin-head");
+        head.append(el("strong", t.subject), el("span", (t.user_email || "Usuario") + " · " + (t.user_role || "")));
+        var meta = el("p", (t.category || "general") + " · " + new Date(t.created_at).toLocaleString(), "support-admin-meta");
+        var message = el("p", t.message, "support-admin-message");
+        var controls = el("div", undefined, "support-admin-controls");
+        var status = document.createElement("select");
+        [["open","Abierta"],["in_progress","En revisión"],["answered","Respondida"],["resolved","Resuelta"],["closed","Cerrada"]].forEach(function (v) {
+          var o = el("option", v[1]); o.value = v[0]; o.selected = v[0] === t.status; status.appendChild(o);
+        });
+        var reply = document.createElement("textarea"); reply.rows = 3; reply.maxLength = 4000;
+        reply.placeholder = "Escribe aquí la respuesta para el usuario...";
+        reply.value = t.staff_reply || "";
+        var save = el("button", "Guardar respuesta y estado", "button small"); save.type = "button";
+        var result = el("p", "", "support-admin-result");
+        save.addEventListener("click", function () {
+          save.disabled = true; result.textContent = "Guardando...";
+          api("/api/admin/support/tickets/" + t.id, {method:"PATCH",body:JSON.stringify({status:status.value,reply:reply.value})})
+            .then(function () { result.textContent = "Solicitud actualizada."; loadSupportTickets(); })
+            .catch(function (e) { result.textContent = e.message; save.disabled = false; });
+        });
+        controls.append(status, reply, save);
+        card.append(head, meta, message);
+        if (t.staff_reply) card.append(el("p", "Respuesta enviada: " + t.staff_reply, "support-admin-existing-reply"));
+        card.append(controls, result); box.appendChild(card);
+      });
+    }).catch(function (e) { $("support-admin-msg").textContent = e.message; });
+  }
+
   function loadReports() {
     api("/api/admin/reports").then(function (d) {
       var tb = $("reports"); tb.textContent = "";
@@ -184,6 +220,7 @@
   $("search").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(loadUsers, 300); });
   $("logout").addEventListener("click", function () { logout(true); });
   $("refresh-reports").addEventListener("click", loadReports);
+  $("refresh-support").addEventListener("click", loadSupportTickets);
   $("refresh-applications").addEventListener("click", loadApplications);
   showDash();
 })();
