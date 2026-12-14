@@ -182,4 +182,48 @@ router.get("/avatar/:userId",async(req,res,next)=>{
   } catch(err){next(err);}
 });
 
+
+/* Portada del perfil público del creador. */
+router.post("/cover-upload-ticket",requireCreator,(req,res)=>{
+  try {
+    const contentType=String(req.body.contentType||"").toLowerCase(),size=Number(req.body.size),extension=AVATAR_TYPES[contentType];
+    if(!extension)return res.status(400).json({error:"Usa una imagen JPG, PNG o WEBP."});
+    if(!Number.isSafeInteger(size)||size<1||size>5*1024*1024)return res.status(400).json({error:"La portada debe pesar 5 MB o menos."});
+    const key="users/"+req.user.id+"/cover/"+randomUUID()+"."+extension;
+    const uploadToken=jwt.sign({sub:req.user.id,scope:"profile-cover",key,contentType,size},process.env.JWT_SECRET,{expiresIn:"10m",issuer:"worldfansx"});
+    res.json({uploadUrl:"/api/posts/cover-upload/"+uploadToken,uploadToken});
+  } catch(err){res.status(503).json({error:"El almacenamiento no está disponible por ahora."});}
+});
+router.put("/cover-upload/:token",async(req,res,next)=>{
+  try {
+    const ticket=jwt.verify(req.params.token,process.env.JWT_SECRET,{issuer:"worldfansx"});
+    if(ticket.scope!=="profile-cover")return res.status(403).json({error:"Permiso de subida no válido."});
+    const user=await db.query("SELECT id,role,status FROM users WHERE id=$1",[ticket.sub]);
+    if(!user.rows[0]||user.rows[0].role!=="creator"||user.rows[0].status!=="active")return res.status(403).json({error:"La cuenta de creador no está activa."});
+    const type=String(req.headers["content-type"]||"").toLowerCase(),size=Number(req.headers["content-length"]);
+    if(type!==ticket.contentType||size!==ticket.size||size>5*1024*1024)return res.status(400).json({error:"La imagen no coincide con el permiso de subida."});
+    await storage().send(new PutObjectCommand({Bucket:process.env.S3_BUCKET,Key:ticket.key,Body:req,ContentLength:size,ContentType:type}));
+    res.json({ok:true});
+  } catch(err){if(err.name==="JsonWebTokenError"||err.name==="TokenExpiredError")return res.status(401).json({error:"El permiso venció. Selecciona la portada otra vez."});next(err);}
+});
+router.post("/cover/confirm",requireCreator,async(req,res,next)=>{
+  try {
+    const ticket=jwt.verify(String(req.body.uploadToken||""),process.env.JWT_SECRET,{issuer:"worldfansx"});
+    if(ticket.scope!=="profile-cover"||ticket.sub!==req.user.id||!ticket.key.startsWith("users/"+req.user.id+"/cover/"))return res.status(403).json({error:"La portada no pertenece a esta cuenta."});
+    const head=await storage().send(new HeadObjectCommand({Bucket:process.env.S3_BUCKET,Key:ticket.key}));
+    if(Number(head.ContentLength)!==ticket.size||head.ContentType!==ticket.contentType)return res.status(400).json({error:"No pudimos verificar la portada."});
+    const coverUrl="/api/posts/cover/"+req.user.id;
+    await db.query("UPDATE creator_profiles SET cover_url=$1,cover_storage_key=$2 WHERE user_id=$3",[coverUrl,ticket.key,req.user.id]);
+    res.json({message:"La portada de tu perfil se actualizó.",cover_url:coverUrl});
+  } catch(err){if(err.name==="JsonWebTokenError"||err.name==="TokenExpiredError")return res.status(401).json({error:"El permiso venció. Selecciona la portada otra vez."});if(err.name==="NotFound"||err.$metadata?.httpStatusCode===404)return res.status(400).json({error:"Primero termina de subir la portada."});next(err);}
+});
+router.get("/cover/:userId",async(req,res,next)=>{
+  try {
+    const result=await db.query("SELECT cp.cover_storage_key FROM creator_profiles cp JOIN users u ON u.id=cp.user_id WHERE cp.user_id=$1 AND u.role='creator' AND u.status='active'",[req.params.userId]);
+    if(!result.rows[0]||!result.rows[0].cover_storage_key)return res.status(404).end();
+    const signed=await getSignedUrl(storage(),new GetObjectCommand({Bucket:process.env.S3_BUCKET,Key:result.rows[0].cover_storage_key}),{expiresIn:3600});
+    res.redirect(302,signed);
+  } catch(err){next(err);}
+});
+
 module.exports=router;
