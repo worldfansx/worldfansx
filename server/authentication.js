@@ -6,6 +6,48 @@ const { getSessionToken, setSessionCookie, clearSessionCookie } = require("./ses
 
 const router = express.Router();
 
+const messagingSchemaSql = `
+CREATE TABLE IF NOT EXISTS conversations (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ participant_low UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ participant_high UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ CHECK(participant_low < participant_high),
+ UNIQUE(participant_low,participant_high)
+);
+CREATE TABLE IF NOT EXISTS direct_messages (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ conversation_id UUID NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+ sender_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ body TEXT NOT NULL CHECK(char_length(body) BETWEEN 1 AND 3000),
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ read_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_direct_messages_conversation ON direct_messages(conversation_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS notifications (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ actor_id UUID REFERENCES users(id) ON DELETE SET NULL,
+ type VARCHAR(32) NOT NULL,
+ title VARCHAR(120) NOT NULL,
+ body VARCHAR(240) NOT NULL,
+ target_url TEXT,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ read_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id,created_at DESC);
+`;
+let messagingSchemaPromise;
+async function ensureMessagingSchema(req,res,next){
+ try{
+  if(!messagingSchemaPromise) messagingSchemaPromise=db.query(messagingSchemaSql).catch(err=>{messagingSchemaPromise=null;throw err;});
+  await messagingSchemaPromise;
+  next();
+ }catch(err){next(err);}
+}
+
+
 function createToken(user) {
   return jwt.sign(
     { sub: user.id, role: user.role },
@@ -415,6 +457,62 @@ router.delete("/favorites/:username", requireFan, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+
+
+/* Mensajes privados y notificaciones: datos aislados por usuario y conversación. */
+router.get("/messages/conversations", ensureMessagingSchema, requireSupportUser, async (req,res,next)=>{
+ try{
+  const {rows}=await db.query(`SELECT c.id,c.updated_at,
+   CASE WHEN c.participant_low=$1 THEN c.participant_high ELSE c.participant_low END AS other_user_id,
+   u.email AS other_email,cp.username,COALESCE(cp.display_name,u.email) AS display_name,cp.avatar_url,
+   (SELECT body FROM direct_messages dm WHERE dm.conversation_id=c.id ORDER BY dm.created_at DESC LIMIT 1) AS last_message,
+   (SELECT COUNT(*)::int FROM direct_messages dm WHERE dm.conversation_id=c.id AND dm.sender_id<>$1 AND dm.read_at IS NULL) AS unread_count
+   FROM conversations c JOIN users u ON u.id=CASE WHEN c.participant_low=$1 THEN c.participant_high ELSE c.participant_low END
+   LEFT JOIN creator_profiles cp ON cp.user_id=u.id
+   WHERE c.participant_low=$1 OR c.participant_high=$1 ORDER BY c.updated_at DESC LIMIT 50`,[req.user.id]);
+  res.json({conversations:rows});
+ }catch(err){next(err);}
+});
+router.get("/messages/:conversationId", ensureMessagingSchema, requireSupportUser, async(req,res,next)=>{
+ try{
+  const owned=await db.query("SELECT id FROM conversations WHERE id=$1 AND (participant_low=$2 OR participant_high=$2)",[req.params.conversationId,req.user.id]);
+  if(!owned.rows[0])return res.status(404).json({error:"No encontramos esa conversación."});
+  const {rows}=await db.query(`SELECT dm.id,dm.sender_id,dm.body,dm.created_at,dm.read_at,COALESCE(cp.display_name,u.email) AS sender_name
+   FROM direct_messages dm JOIN users u ON u.id=dm.sender_id LEFT JOIN creator_profiles cp ON cp.user_id=u.id
+   WHERE dm.conversation_id=$1 ORDER BY dm.created_at DESC LIMIT 100`,[req.params.conversationId]);
+  await db.query("UPDATE direct_messages SET read_at=NOW() WHERE conversation_id=$1 AND sender_id<>$2 AND read_at IS NULL",[req.params.conversationId,req.user.id]);
+  res.json({messages:rows.reverse()});
+ }catch(err){if(err.code==="22P02")return res.status(400).json({error:"Conversación no válida."});next(err);}
+});
+router.post("/messages", ensureMessagingSchema, requireSupportUser, async(req,res,next)=>{
+ try{
+  const username=String(req.body.username||"").trim().replace(/^@/,"").toLowerCase();
+  const body=String(req.body.body||"").trim();
+  if(!username)return res.status(400).json({error:"Escribe el usuario destinatario."});
+  if(body.length<1||body.length>3000)return res.status(400).json({error:"El mensaje debe tener entre 1 y 3,000 caracteres."});
+  const found=await db.query(`SELECT u.id FROM users u LEFT JOIN creator_profiles cp ON cp.user_id=u.id
+   WHERE (cp.username=$1 OR lower(split_part(u.email,'@',1))=$1) AND u.status='active' AND u.role IN ('fan','creator') LIMIT 1`,[username]);
+  const recipient=found.rows[0];
+  if(!recipient)return res.status(404).json({error:"No encontramos una cuenta activa con ese usuario."});
+  if(recipient.id===req.user.id)return res.status(400).json({error:"No puedes enviarte mensajes a ti mismo."});
+  const pair=[req.user.id,recipient.id].sort();
+  const conv=await db.query(`INSERT INTO conversations(participant_low,participant_high) VALUES($1,$2)
+   ON CONFLICT(participant_low,participant_high) DO UPDATE SET updated_at=NOW() RETURNING id`,pair);
+  const conversationId=conv.rows[0].id;
+  const inserted=await db.query("INSERT INTO direct_messages(conversation_id,sender_id,body) VALUES($1,$2,$3) RETURNING id,sender_id,body,created_at",[conversationId,req.user.id,body]);
+  await db.query("UPDATE conversations SET updated_at=NOW() WHERE id=$1",[conversationId]);
+  await db.query("INSERT INTO notifications(user_id,actor_id,type,title,body,target_url) VALUES($1,$2,'message','Nuevo mensaje',$3,'/cuenta.html#messages-center')",[recipient.id,req.user.id,body.slice(0,180)]);
+  res.status(201).json({conversationId,message:inserted.rows[0],notice:"Mensaje enviado."});
+ }catch(err){if(err.code==="22P02")return res.status(400).json({error:"El usuario no es válido."});next(err);}
+});
+router.get("/notifications", ensureMessagingSchema, requireSupportUser, async(req,res,next)=>{
+ try{const {rows}=await db.query("SELECT id,type,title,body,target_url,created_at,read_at FROM notifications WHERE user_id=$1 ORDER BY created_at DESC LIMIT 50",[req.user.id]);res.json({notifications:rows,unreadCount:rows.filter(x=>!x.read_at).length});}
+ catch(err){next(err);}
+});
+router.patch("/notifications/:id/read", ensureMessagingSchema, requireSupportUser, async(req,res,next)=>{
+ try{const {rowCount}=await db.query("UPDATE notifications SET read_at=COALESCE(read_at,NOW()) WHERE id=$1 AND user_id=$2",[req.params.id,req.user.id]);if(!rowCount)return res.status(404).json({error:"No encontramos esa notificación."});res.json({ok:true});}
+ catch(err){if(err.code==="22P02")return res.status(400).json({error:"Notificación no válida."});next(err);}
+});
 
 /* Centro de soporte: cada usuario solo puede consultar sus propios casos. */
 router.get("/support/tickets", requireSupportUser, async (req, res, next) => {
