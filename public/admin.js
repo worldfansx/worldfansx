@@ -43,6 +43,7 @@
       loadReports();
       loadApplications();
       loadSupportTickets();
+      loadAdminNotifications();
     }).catch(function () { logout(false); });
   }
 
@@ -138,6 +139,38 @@
   }
 
 
+
+  function loadAdminNotifications() {
+    api("/api/admin/notifications").then(function (d) {
+      var box=$("admin-notifications-list");box.textContent="";
+      var badge=$("admin-notification-badge");
+      badge.textContent=String(d.unreadCount);
+      badge.hidden=!d.unreadCount;
+      $("admin-notifications-msg").textContent=d.notifications.length?d.unreadCount+" aviso(s) sin leer.":"Todavía no hay notificaciones.";
+      d.notifications.forEach(function(n){
+        var card=el("article",undefined,"support-admin-ticket"+(n.read_at?"":" admin-notification-unread"));
+        var head=el("div",undefined,"support-admin-head");
+        head.append(el("strong",n.title),el("span",n.actor_email||"Sistema"));
+        card.append(head);
+        card.append(el("p",n.body,"support-admin-message"));
+        card.append(el("p",new Date(n.created_at).toLocaleString(),"support-admin-meta"));
+        if(!n.read_at){
+          var mark=el("button","Marcar como leído","button small secondary");mark.type="button";
+          mark.addEventListener("click",function(){
+            mark.disabled=true;
+            api("/api/admin/notifications/"+n.id+"/read",{method:"PATCH"})
+              .then(loadAdminNotifications)
+              .catch(function(e){$("admin-notifications-msg").textContent=e.message;mark.disabled=false;});
+          });
+          card.append(mark);
+        }else{
+          card.append(el("span","Leída","coming-soon"));
+        }
+        box.appendChild(card);
+      });
+    }).catch(function(e){$("admin-notifications-msg").textContent=e.message;});
+  }
+
   function loadSupportTickets() {
     api("/api/admin/support/tickets").then(function (d) {
       var box = $("support-admin-list"); box.textContent = "";
@@ -221,6 +254,7 @@
   $("logout").addEventListener("click", function () { logout(true); });
   $("refresh-reports").addEventListener("click", loadReports);
   $("refresh-support").addEventListener("click", loadSupportTickets);
+  $("refresh-admin-notifications").addEventListener("click", loadAdminNotifications);
   $("refresh-applications").addEventListener("click", loadApplications);
   showDash();
 })();
