@@ -91,8 +91,12 @@
   }
 
   function loadUsers() {
-    var q = encodeURIComponent($("search").value.trim());
-    api("/api/admin/users?search=" + q).then(function (d) {
+    var params = new URLSearchParams({
+      search: $("search").value.trim(),
+      role: $("role-filter").value,
+      status: $("status-filter").value
+    });
+    api("/api/admin/users?" + params.toString()).then(function (d) {
       $("users-msg").textContent = "";
       var tb = $("users"); tb.textContent = "";
       d.users.forEach(function (u) {
@@ -251,6 +255,8 @@
 
   var timer;
   $("search").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(loadUsers, 300); });
+  $("role-filter").addEventListener("change", loadUsers);
+  $("status-filter").addEventListener("change", loadUsers);
   $("logout").addEventListener("click", function () { logout(true); });
   $("refresh-reports").addEventListener("click", loadReports);
   $("refresh-support").addEventListener("click", loadSupportTickets);
