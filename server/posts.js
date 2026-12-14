@@ -106,6 +106,21 @@ router.get("/mine",requireCreator,async(req,res,next)=>{
   } catch(err) { next(err); }
 });
 
+
+router.patch("/:id",requireCreator,async(req,res,next)=>{
+  try {
+    const caption=String(req.body.caption||"").trim();
+    const visibility=String(req.body.visibility||"");
+    if(caption.length>2000)return res.status(400).json({error:"La descripción no puede superar 2,000 caracteres."});
+    if(!["public","subscribers"].includes(visibility))return res.status(400).json({error:"Elige contenido público o exclusivo para suscriptores."});
+    const result=await db.query(
+      "UPDATE posts SET caption=$1,visibility=$2 WHERE id=$3 AND creator_id=$4 RETURNING id,caption,visibility,created_at",
+      [caption,visibility,req.params.id,req.user.id]
+    );
+    if(!result.rows[0])return res.status(404).json({error:"No encontramos esa publicación."});
+    res.json({message:"Publicación actualizada.",post:result.rows[0]});
+  } catch(err){if(err.code==="22P02")return res.status(400).json({error:"ID de publicación no válido."});next(err);}
+});
 router.delete("/:id",requireCreator,async(req,res,next)=>{
   try {
     const result=await db.query("DELETE FROM posts WHERE id=$1 AND creator_id=$2 RETURNING id,media_storage_key",[req.params.id,req.user.id]);
