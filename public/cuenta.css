@@ -166,3 +166,8 @@
 
 .notification-open{display:inline-flex;margin-top:10px;padding:7px 10px;border:1px solid rgba(255,83,104,.3);border-radius:7px;color:#ff8797;font-size:10px;font-weight:750}
 .notification-open:hover{background:#211116}
+
+.nav-unread{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;margin-left:4px;padding:0 5px;border-radius:20px;background:#e5092f;color:#fff;font-size:9px;font-weight:850;line-height:1}
+.nav-unread[hidden]{display:none}
+.mobile-account-nav .nav-unread{position:absolute;top:2px;right:calc(50% - 23px);min-width:15px;height:15px;margin:0;padding:0 4px;font-size:8px}
+.mobile-account-nav a{position:relative}
