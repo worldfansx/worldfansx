@@ -533,7 +533,7 @@ router.get("/support/tickets", requireSupportUser, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-router.post("/support/tickets", requireSupportUser, async (req, res, next) => {
+router.post("/support/tickets", ensureMessagingSchema, requireSupportUser, async (req, res, next) => {
   try {
     const categories = ["account","login","profile","posts","payments","security","other"];
     const category = String(req.body.category || "other").trim();
@@ -545,6 +545,12 @@ router.post("/support/tickets", requireSupportUser, async (req, res, next) => {
     const { rows } = await db.query(
       "INSERT INTO support_tickets (user_id,category,subject,message) VALUES ($1,$2,$3,$4) RETURNING id,category,subject,message,status,created_at",
       [req.user.id,category,subject,message]
+    );
+    await db.query(
+      `INSERT INTO notifications (user_id, actor_id, type, title, body, target_url)
+       SELECT id, $1, 'support_ticket', 'Nueva solicitud de soporte', $2, '/admin.html'
+       FROM users WHERE role='admin' AND status='active'`,
+      [req.user.id, subject.slice(0, 180)]
     );
     res.status(201).json({ ticket: rows[0], message: "Tu solicitud fue enviada. Puedes consultar su estado en esta sección." });
   } catch (err) { next(err); }
