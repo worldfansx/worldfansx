@@ -163,3 +163,6 @@
  .mobile-account-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
  .mobile-account-nav small{font-size:8px}
 }
+
+.notification-open{display:inline-flex;margin-top:10px;padding:7px 10px;border:1px solid rgba(255,83,104,.3);border-radius:7px;color:#ff8797;font-size:10px;font-weight:750}
+.notification-open:hover{background:#211116}
