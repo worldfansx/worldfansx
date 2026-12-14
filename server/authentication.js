@@ -284,6 +284,49 @@ router.put("/creator/profile", requireCreator, async (req, res, next) => {
 });
 
 
+
+/* Resumen privado de ingresos del creador: solo pagos confirmados. */
+router.get("/creator/earnings", requireCreator, async (req, res, next) => {
+  try {
+    const [transactions, subscriptions, payouts] = await Promise.all([
+      db.query(
+        `SELECT currency,
+                COALESCE(SUM(creator_share_cents),0)::bigint AS earned_cents,
+                COUNT(*)::int AS payment_count
+         FROM transactions
+         WHERE creator_id=$1 AND status='succeeded'
+         GROUP BY currency ORDER BY currency`,
+        [req.user.id]
+      ),
+      db.query(
+        "SELECT COUNT(*)::int AS total FROM subscriptions WHERE creator_id=$1 AND status='active'",
+        [req.user.id]
+      ),
+      db.query(
+        `SELECT currency,
+                COALESCE(SUM(amount_cents) FILTER (WHERE status IN ('requested','under_review','approved')),0)::bigint AS pending_cents,
+                COALESCE(SUM(amount_cents) FILTER (WHERE status='paid'),0)::bigint AS paid_cents
+         FROM payouts WHERE creator_id=$1 GROUP BY currency ORDER BY currency`,
+        [req.user.id]
+      )
+    ]);
+    res.json({
+      transactions: transactions.rows.map(row => ({
+        currency: row.currency,
+        earnedCents: Number(row.earned_cents),
+        paymentCount: row.payment_count
+      })),
+      activeSubscribers: subscriptions.rows[0].total,
+      payouts: payouts.rows.map(row => ({
+        currency: row.currency,
+        pendingCents: Number(row.pending_cents),
+        paidCents: Number(row.paid_cents)
+      })),
+      note: "Solo se cuentan pagos confirmados. Las suscripciones y pagos todavía dependen de la integración de un proveedor de pagos."
+    });
+  } catch (err) { next(err); }
+});
+
 // Perfil público de un creador activo: solo expone datos destinados a mostrarse.
 router.get("/public/:username", async (req, res, next) => {
   try {
