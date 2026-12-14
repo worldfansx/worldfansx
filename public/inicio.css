@@ -38,3 +38,5 @@
  .mobile-feed-nav a.selected,.mobile-feed-nav a:focus{color:#ff5368}
  .feed-footer{padding-bottom:100px}
 }
+
+.feed-side-link{display:flex;align-items:center;gap:12px;transition:background .2s,border-color .2s,transform .2s;border:1px solid transparent}.feed-side-link .side-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#211116;color:#ff5368}.feed-side-link .ui-icon{width:17px;height:17px;flex-basis:17px}.feed-side-link.active,.feed-side-link:hover{border-color:#57202d;background:linear-gradient(110deg,#281118,#171317);transform:translateX(2px)}.feed-topbar nav a .ui-icon{width:16px;height:16px;flex-basis:16px;color:#ff5368}.mobile-feed-nav .ui-icon{width:20px;height:20px;flex-basis:20px}.feed-section-heading .ui-icon{width:19px;height:19px;color:#ff5368}
