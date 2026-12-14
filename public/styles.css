@@ -253,3 +253,6 @@ footer{padding:36px 8%;border-top:1px solid var(--line);text-align:center;backgr
 }
 @media(hover:none){.creator-card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.creator-card,.creator-card-link{transition:none}}
+
+/* Identidad visual unificada: iconografía lineal y superficies refinadas */
+.ui-icon{width:18px;height:18px;flex:0 0 18px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.main-nav a{display:inline-flex;align-items:center;gap:8px;padding:9px 11px;border-radius:9px;transition:background .2s,color .2s}.main-nav a .ui-icon{width:16px;height:16px;flex-basis:16px;color:var(--accent2)}.main-nav a:hover,.main-nav a.active{background:rgba(229,9,47,.1);color:#fff}.hero-benefits b{width:31px;height:31px;display:grid;place-items:center;flex:0 0 31px;border:1px solid rgba(229,9,47,.25);border-radius:9px;background:rgba(229,9,47,.1);color:var(--accent2)}.hero-benefits .ui-icon{width:16px;height:16px;flex-basis:16px}.button{box-shadow:0 8px 24px rgba(229,9,47,.12)}
