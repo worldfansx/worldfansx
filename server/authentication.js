@@ -80,6 +80,33 @@ async function requireFan(req, res, next) {
 }
 
 
+
+router.post("/reports", requireFan, async (req,res,next)=>{
+  try{
+    const postId=String(req.body.postId||"").trim()||null;
+    const username=String(req.body.username||"").trim().toLowerCase();
+    const reason=String(req.body.reason||"").trim().slice(0,80);
+    const details=String(req.body.details||"").trim().slice(0,1000);
+    if(!reason)return res.status(400).json({error:"Selecciona el motivo del reporte."});
+    if(!postId&&!username)return res.status(400).json({error:"No encontramos el contenido que quieres reportar."});
+    let reportedUserId=null;
+    if(postId){
+      const found=await db.query("SELECT p.creator_id FROM posts p JOIN users u ON u.id=p.creator_id WHERE p.id=$1 AND u.role='creator' AND u.status='active'",[postId]);
+      if(!found.rows[0])return res.status(404).json({error:"La publicación ya no está disponible."});
+      reportedUserId=found.rows[0].creator_id;
+    }else{
+      const found=await db.query("SELECT user_id FROM creator_profiles WHERE username=$1",[username]);
+      if(!found.rows[0])return res.status(404).json({error:"No encontramos ese perfil."});
+      reportedUserId=found.rows[0].user_id;
+    }
+    if(reportedUserId===req.user.id)return res.status(400).json({error:"No puedes reportar tu propio contenido."});
+    const recent=await db.query("SELECT COUNT(*)::int AS total FROM reports WHERE reporter_id=$1 AND created_at>NOW()-INTERVAL '1 hour'",[req.user.id]);
+    if(recent.rows[0].total>=10)return res.status(429).json({error:"Has enviado varios reportes recientemente. Inténtalo más tarde."});
+    const inserted=await db.query("INSERT INTO reports (reporter_id,post_id,reported_user_id,reason,details) VALUES ($1,$2,$3,$4,$5) RETURNING id,created_at",[req.user.id,postId,reportedUserId,reason,details||null]);
+    res.status(201).json({message:"Gracias. Recibimos tu reporte y nuestro equipo lo revisará.",report:inserted.rows[0]});
+  }catch(err){if(err.code==="22P02")return res.status(400).json({error:"El reporte no es válido."});next(err);}
+});
+
 router.post("/register", async (req, res, next) => {
   try {
     const email = String(req.body.email || "").trim().toLowerCase();
