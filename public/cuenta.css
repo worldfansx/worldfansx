@@ -171,3 +171,5 @@
 .nav-unread[hidden]{display:none}
 .mobile-account-nav .nav-unread{position:absolute;top:2px;right:calc(50% - 23px);min-width:15px;height:15px;margin:0;padding:0 4px;font-size:8px}
 .mobile-account-nav a{position:relative}
+
+.account-nav a{display:inline-flex;align-items:center;gap:7px}.account-nav a .ui-icon{width:16px;height:16px;flex-basis:16px;color:#ff5368}.mobile-account-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.mobile-account-nav .ui-icon{width:20px;height:20px;flex-basis:20px;color:#ff5368}.dashboard-tile{position:relative;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}.dashboard-tile:hover{transform:translateY(-3px);border-color:rgba(229,9,47,.42);box-shadow:0 16px 34px rgba(0,0,0,.2)}.tile-icon{box-shadow:inset 0 0 0 1px rgba(229,9,47,.12)}
