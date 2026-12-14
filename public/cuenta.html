@@ -8,13 +8,13 @@
   <title>WORLDFANSX · Mi espacio</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/cuenta.css?v=20261214-mobile-nav">
-  <script src="/cuenta.js?v=20261214-mobile-nav" defer></script>
+  <link rel="stylesheet" href="/cuenta.css?v=20261214-messages">
+  <script src="/cuenta.js?v=20261214-messages" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/inicio.html"><span>WORLD</span>FANS<span class="x">X</span></a>
-    <nav class="account-nav" aria-label="Navegación de cuenta"><a href="/inicio.html">⌂ Inicio</a><a href="#dashboard-cards">▦ Mi panel</a><a href="#support-center">✉ Soporte</a></nav>
+    <nav class="account-nav" aria-label="Navegación de cuenta"><a href="/inicio.html">⌂ Inicio</a><a href="#dashboard-cards">▦ Mi panel</a><a href="#messages-center">✉ Mensajes</a><a href="#notifications-center">♢ Avisos</a><a href="#support-center">⚙ Soporte</a></nav>
     <div class="nav-actions">
       <a class="login" href="/inicio.html">Inicio</a>
       <button id="logout-button" class="button small" type="button">Cerrar sesión</button>
@@ -78,6 +78,20 @@
 
 
 
+      <section id="messages-center" class="messages-center">
+        <div class="section-heading"><div><p class="eyebrow">CONEXIONES</p><h2>Mensajes privados</h2><p>Escribe a fans y creadores de WORLDFANSX.</p></div></div>
+        <form id="direct-message-form" class="direct-message-form">
+          <label for="message-username">Usuario destinatario</label><input id="message-username" maxlength="40" required placeholder="Ej. nombre_usuario">
+          <label for="direct-message-body">Tu mensaje</label><textarea id="direct-message-body" rows="3" maxlength="3000" required placeholder="Escribe tu mensaje..."></textarea>
+          <button id="direct-message-send" class="button" type="submit">Enviar mensaje</button><p id="direct-message-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="messages-columns"><div><h3>Conversaciones</h3><p id="conversation-status" role="status">Cargando...</p><div id="conversation-list"></div></div>
+        <div><h3>Conversación</h3><p id="message-thread-status" role="status">Selecciona una conversación.</p><div id="message-thread" aria-live="polite"></div></div></div>
+      </section>
+      <section id="notifications-center" class="notifications-center">
+        <div class="section-heading"><div><p class="eyebrow">ACTUALIZACIONES</p><h2>Notificaciones <span id="notification-unread-count"></span></h2></div></div>
+        <p id="notification-status" role="status">Cargando...</p><div id="notification-list"></div>
+      </section>
       <section id="creator-earnings" class="creator-earnings" hidden>
         <div class="section-heading"><div><p class="eyebrow">TU ACTIVIDAD</p><h2>Ingresos y retiros</h2></div></div>
         <p id="earnings-status" class="earnings-status" role="status" aria-live="polite"></p>
@@ -112,7 +126,7 @@
     </section>
   </main>
 
-  <nav class="mobile-account-nav" aria-label="Navegación rápida"><a href="/inicio.html"><span aria-hidden="true">⌂</span><small>Inicio</small></a><a class="selected" href="#dashboard-cards"><span aria-hidden="true">▦</span><small>Panel</small></a><a href="#support-center"><span aria-hidden="true">✉</span><small>Soporte</small></a></nav>
+  <nav class="mobile-account-nav" aria-label="Navegación rápida"><a href="/inicio.html"><span aria-hidden="true">⌂</span><small>Inicio</small></a><a class="selected" href="#dashboard-cards"><span aria-hidden="true">▦</span><small>Panel</small></a><a href="#messages-center"><span aria-hidden="true">✉</span><small>Mensajes</small></a><a href="#notifications-center"><span aria-hidden="true">♢</span><small>Avisos</small></a><a href="#support-center"><span aria-hidden="true">⚙</span><small>Soporte</small></a></nav>
 
   <footer>
     <a class="brand" href="/inicio.html"><span>WORLD</span>FANS<span class="x">X</span></a>
