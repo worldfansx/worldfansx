@@ -99,3 +99,5 @@ CREATE TABLE IF NOT EXISTS creator_applications (
 );
 CREATE INDEX IF NOT EXISTS idx_creator_applications_status ON creator_applications(status,created_at DESC);
 ALTER TABLE creator_profiles ADD COLUMN IF NOT EXISTS country_code CHAR(2) NOT NULL DEFAULT 'DO';
+
+ALTER TABLE creator_profiles ADD COLUMN IF NOT EXISTS cover_storage_key TEXT;
