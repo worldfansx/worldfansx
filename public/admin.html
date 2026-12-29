@@ -20,4 +20,16 @@
 <section id="admin-notifications" class="admin-panel admin-table-panel"><div class="panel-heading"><div><p class="eyebrow">ACTIVIDAD ADMINISTRATIVA</p><h2>Centro de notificaciones</h2></div><button id="refresh-admin-notifications" class="button small" type="button">Actualizar</button></div><p id="admin-notifications-msg" class="msg" role="status"></p><div id="admin-notifications-list" class="support-admin-list"></div></section>
 <section id="support" class="admin-panel admin-support-panel"><div class="panel-heading"><div><p class="eyebrow">ATENCIÓN A USUARIOS</p><h2>Solicitudes de soporte</h2></div><button id="refresh-support" class="button small" type="button">Actualizar</button></div><p id="support-admin-msg" class="msg" role="status"></p><div id="support-admin-list" class="support-admin-list"></div></section>
 <footer class="admin-footer">WORLDFANSX ADMIN · Panel privado</footer>
-</main></div><script src="/admin.js?v=20261229-user-details"></script></body></html>
+</main>
+<div id="user-detail-modal" class="admin-modal" hidden>
+  <div class="admin-modal-backdrop" data-close-user-modal></div>
+  <section class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="user-detail-title">
+    <div class="admin-modal-heading">
+      <div><p class="eyebrow">GESTIÓN DE CUENTAS</p><h2 id="user-detail-title">Ficha del usuario</h2></div>
+      <button id="close-user-detail" class="admin-modal-close" type="button" aria-label="Cerrar ficha">×</button>
+    </div>
+    <p id="user-detail-message" class="msg" role="status" aria-live="polite"></p>
+    <div id="user-detail-content"></div>
+  </section>
+</div>
+</div><script src="/admin.js?v=20261229-user-details"></script></body></html>
