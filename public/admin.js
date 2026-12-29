@@ -102,14 +102,16 @@
       d.users.forEach(function (u) {
         var tr = document.createElement("tr");
         tr.appendChild(el("td", u.email));
-        tr.appendChild(el("td", u.role));
-        var st = el("td"); st.appendChild(el("span", u.status, "badge " + u.status)); tr.appendChild(st);
+        var roleNames = { fan: "Fan", creator: "Creador", admin: "Administrador" };
+        tr.appendChild(el("td", roleNames[u.role] || u.role));
+        var statusNames = { active: "Activo", pending: "Pendiente", suspended: "Suspendido", closed: "Cerrado" };
+        var st = el("td"); st.appendChild(el("span", statusNames[u.status] || u.status, "badge " + u.status)); tr.appendChild(st);
         tr.appendChild(el("td", new Date(u.created_at).toLocaleDateString()));
         var act = el("td");
         if (u.role !== "admin") {
           var sel = document.createElement("select");
-          ["pending", "active", "suspended", "closed"].forEach(function (s) {
-            var o = el("option", s); o.value = s; if (s === u.status) o.selected = true; sel.appendChild(o);
+          [[ "pending", "Pendiente" ], [ "active", "Activo" ], [ "suspended", "Suspendido" ], [ "closed", "Cerrado" ]].forEach(function (entry) {
+            var s = entry[0]; var o = el("option", entry[1]); o.value = s; if (s === u.status) o.selected = true; sel.appendChild(o);
           });
           sel.addEventListener("change", function () {
             if (!confirm("¿Cambiar " + u.email + " a " + sel.value + "?")) { sel.value = u.status; return; }
@@ -237,6 +239,34 @@
     }).catch(function (e) { $("reports-msg").textContent = e.message; });
   }
 
+  function refreshAll() {
+    var button = $("refresh-all");
+    if (button) { button.disabled = true; button.textContent = "Actualizando..."; }
+    Promise.all([loadStats(), loadUsers(), loadReports(), loadApplications(), loadSupportTickets(), loadAdminNotifications()])
+      .finally(function () {
+        if (button) { button.disabled = false; button.textContent = "↻ Actualizar panel"; }
+      });
+  }
+
+  function updateActiveNavigation() {
+    var hash = window.location.hash || "#overview";
+    var links = document.querySelectorAll(".admin-nav a[href^='#']");
+    links.forEach(function (link) {
+      var active = link.getAttribute("href") === hash;
+      link.classList.toggle("active", active);
+      if (active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  document.querySelectorAll(".admin-nav a[href^='#']").forEach(function (link) {
+    link.addEventListener("click", function () {
+      window.setTimeout(updateActiveNavigation, 0);
+    });
+  });
+  window.addEventListener("hashchange", updateActiveNavigation);
+  updateActiveNavigation();
+
   $("login-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     $("login-msg").textContent = "Iniciando sesión...";
@@ -262,5 +292,6 @@
   $("refresh-support").addEventListener("click", loadSupportTickets);
   $("refresh-admin-notifications").addEventListener("click", loadAdminNotifications);
   $("refresh-applications").addEventListener("click", loadApplications);
+  $("refresh-all").addEventListener("click", refreshAll);
   showDash();
 })();
