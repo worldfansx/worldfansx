@@ -134,6 +134,31 @@ router.get("/users", async (req, res, next) => {
   }
 });
 
+
+router.get("/users/:id", async (req, res, next) => {
+  try {
+    const { rows } = await db.query(
+      `SELECT u.id,u.email,u.role,u.status,u.email_verified_at,u.created_at,u.updated_at,
+              u.avatar_url,
+              cp.username,cp.display_name,cp.bio,cp.identity_status,cp.age_verified_at,
+              cp.monthly_price_cents,cp.currency,
+              (SELECT COUNT(*)::int FROM posts p WHERE p.creator_id=u.id) AS posts_count,
+              (SELECT COUNT(*)::int FROM subscriptions s WHERE s.creator_id=u.id AND s.status='active') AS active_subscribers,
+              (SELECT COUNT(*)::int FROM subscriptions s WHERE s.fan_id=u.id AND s.status='active') AS active_subscriptions
+       FROM users u
+       LEFT JOIN creator_profiles cp ON cp.user_id=u.id
+       WHERE u.id=$1
+       LIMIT 1`,
+      [req.params.id]
+    );
+    if (!rows[0]) return res.status(404).json({ error: "Usuario no encontrado." });
+    res.json({ user: rows[0] });
+  } catch (err) {
+    if (err.code === "22P02") return res.status(400).json({ error: "ID de usuario no válido." });
+    next(err);
+  }
+});
+
 const ALLOWED_STATUS = ["pending", "active", "suspended", "closed"];
 
 router.patch("/users/:id/status", express.json({ limit: "5kb" }), async (req, res, next) => {
