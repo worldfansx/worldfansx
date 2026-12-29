@@ -108,6 +108,10 @@
         var st = el("td"); st.appendChild(el("span", statusNames[u.status] || u.status, "badge " + u.status)); tr.appendChild(st);
         tr.appendChild(el("td", new Date(u.created_at).toLocaleDateString()));
         var act = el("td");
+        var detail = el("button", "Ver ficha", "button small secondary");
+        detail.type = "button";
+        detail.addEventListener("click", function () { openUserDetail(u.id); });
+        act.appendChild(detail);
         if (u.role !== "admin") {
           var sel = document.createElement("select");
           [[ "pending", "Pendiente" ], [ "active", "Activo" ], [ "suspended", "Suspendido" ], [ "closed", "Cerrado" ]].forEach(function (entry) {
@@ -129,6 +133,76 @@
   }
 
 
+
+
+  function openUserDetail(id) {
+    var modal = $("user-detail-modal");
+    var content = $("user-detail-content");
+    content.textContent = "";
+    $("user-detail-message").textContent = "Cargando información...";
+    modal.hidden = false;
+    api("/api/admin/users/" + encodeURIComponent(id)).then(function (data) {
+      var u = data.user;
+      var roles = { fan: "Fan", creator: "Creador", admin: "Administrador" };
+      var statuses = { active: "Activo", pending: "Pendiente", suspended: "Suspendido", closed: "Cerrado" };
+      $("user-detail-message").textContent = "";
+      var summary = el("div", undefined, "admin-user-detail-summary");
+      var avatar = el("div", (u.display_name || u.email || "U").charAt(0).toUpperCase(), "admin-user-detail-avatar");
+      var identity = el("div");
+      identity.append(el("strong", u.display_name || u.email), el("span", u.email));
+      summary.append(avatar, identity);
+      content.appendChild(summary);
+      var grid = el("div", undefined, "admin-user-detail-grid");
+      [
+        ["Tipo de cuenta", roles[u.role] || u.role],
+        ["Estado", statuses[u.status] || u.status],
+        ["Fecha de registro", new Date(u.created_at).toLocaleString()],
+        ["Correo verificado", u.email_verified_at ? "Sí" : "No"],
+        ["Última actualización", new Date(u.updated_at).toLocaleString()],
+        ["Nombre de usuario", u.username ? "@" + u.username : "No aplica"],
+        ["Publicaciones", String(u.posts_count || 0)],
+        ["Seguidores activos", String(u.active_subscribers || 0)],
+        ["Suscripciones activas", String(u.active_subscriptions || 0)],
+        ["Verificación de identidad", u.identity_status || "No iniciada"]
+      ].forEach(function (item) {
+        var tile = el("div", undefined, "admin-user-detail-item");
+        tile.append(el("small", item[0]), el("strong", item[1]));
+        grid.appendChild(tile);
+      });
+      content.appendChild(grid);
+      if (u.bio) content.appendChild(el("p", u.bio, "admin-user-detail-bio"));
+      if (u.role !== "admin") {
+        var controls = el("div", undefined, "admin-user-detail-actions");
+        var label = el("label", "Cambiar estado de la cuenta");
+        var select = document.createElement("select");
+        [[ "pending", "Pendiente" ], [ "active", "Activo" ], [ "suspended", "Suspendido" ], [ "closed", "Cerrado" ]].forEach(function (entry) {
+          var option = el("option", entry[1]); option.value = entry[0]; option.selected = entry[0] === u.status; select.appendChild(option);
+        });
+        label.appendChild(select);
+        var save = el("button", "Guardar estado", "button small"); save.type = "button";
+        save.addEventListener("click", function () {
+          if (select.value === u.status) return;
+          if (!confirm("¿Cambiar el estado de " + u.email + " a " + select.options[select.selectedIndex].text + "?")) { select.value = u.status; return; }
+          save.disabled = true;
+          api("/api/admin/users/" + encodeURIComponent(u.id) + "/status", { method: "PATCH", body: JSON.stringify({ status: select.value }) })
+            .then(function () {
+              $("user-detail-message").textContent = "Estado actualizado correctamente.";
+              u.status = select.value;
+              loadUsers(); loadStats();
+              var statusTile = grid.children[1];
+              if (statusTile) statusTile.querySelector("strong").textContent = statuses[u.status] || u.status;
+              save.disabled = false;
+            })
+            .catch(function (error) { $("user-detail-message").textContent = error.message; save.disabled = false; });
+        });
+        controls.append(label, save);
+        content.appendChild(controls);
+      }
+    }).catch(function (error) { $("user-detail-message").textContent = error.message; });
+    $("close-user-detail").focus();
+  }
+
+  function closeUserDetail() { $("user-detail-modal").hidden = true; }
 
   function loadApplications() {
     return api("/api/admin/creator-applications").then(function(d){
@@ -293,5 +367,12 @@
   $("refresh-admin-notifications").addEventListener("click", loadAdminNotifications);
   $("refresh-applications").addEventListener("click", loadApplications);
   $("refresh-all").addEventListener("click", refreshAll);
+  $("close-user-detail").addEventListener("click", closeUserDetail);
+  $("user-detail-modal").addEventListener("click", function (event) {
+    if (event.target.hasAttribute("data-close-user-modal")) closeUserDetail();
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !$("user-detail-modal").hidden) closeUserDetail();
+  });
   showDash();
 })();
