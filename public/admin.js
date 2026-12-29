@@ -48,7 +48,7 @@
   }
 
   function loadStats() {
-    api("/api/admin/stats").then(function (s) {
+    return api("/api/admin/stats").then(function (s) {
       var items = [
         ["♙","Usuarios totales",s.users,"Cuentas registradas"],
         ["♛","Creadores",s.usersByRole.creator || 0,"Perfiles de creador"],
@@ -96,7 +96,7 @@
       role: $("role-filter").value,
       status: $("status-filter").value
     });
-    api("/api/admin/users?" + params.toString()).then(function (d) {
+    return api("/api/admin/users?" + params.toString()).then(function (d) {
       $("users-msg").textContent = "";
       var tb = $("users"); tb.textContent = "";
       d.users.forEach(function (u) {
@@ -131,7 +131,7 @@
 
 
   function loadApplications() {
-    api("/api/admin/creator-applications").then(function(d){
+    return api("/api/admin/creator-applications").then(function(d){
       var tb=$("applications");tb.textContent="";
       $("applications-msg").textContent=d.applications.length?"":"No hay solicitudes pendientes.";
       d.applications.forEach(function(a){
@@ -147,7 +147,7 @@
 
 
   function loadAdminNotifications() {
-    api("/api/admin/notifications").then(function (d) {
+    return api("/api/admin/notifications").then(function (d) {
       var box=$("admin-notifications-list");box.textContent="";
       var badge=$("admin-notification-badge");
       badge.textContent=String(d.unreadCount);
@@ -178,7 +178,7 @@
   }
 
   function loadSupportTickets() {
-    api("/api/admin/support/tickets").then(function (d) {
+    return api("/api/admin/support/tickets").then(function (d) {
       var box = $("support-admin-list"); box.textContent = "";
       $("support-admin-msg").textContent = d.tickets.length ? d.tickets.length + " solicitud(es) para revisar." : "No hay solicitudes de soporte.";
       d.tickets.forEach(function (t) {
@@ -212,7 +212,7 @@
   }
 
   function loadReports() {
-    api("/api/admin/reports").then(function (d) {
+    return api("/api/admin/reports").then(function (d) {
       var tb = $("reports"); tb.textContent = "";
       $("reports-msg").textContent = d.reports.length ? "" : "Todavía no hay reportes.";
       d.reports.forEach(function (r) {
