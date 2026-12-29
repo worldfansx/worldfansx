@@ -211,8 +211,9 @@
       d.applications.forEach(function(a){
         var tr=document.createElement("tr");
         tr.appendChild(el("td",a.email));tr.appendChild(el("td",a.province));tr.appendChild(el("td",a.municipality));tr.appendChild(el("td","República Dominicana"));tr.appendChild(el("td",new Date(a.created_at).toLocaleDateString()));
+        var noteCell=el("td");var note=document.createElement("textarea");note.className="admin-review-note";note.rows=2;note.maxLength=500;note.placeholder="Nota interna (opcional)";note.setAttribute("aria-label","Nota interna para "+a.email);noteCell.appendChild(note);tr.appendChild(noteCell);
         var cell=el("td");var approve=el("button","Aprobar","button small");var reject=el("button","Rechazar","button small secondary");
-        function review(decision){if(!confirm((decision==="approved"?"¿Aprobar":"¿Rechazar")+" la solicitud de "+a.email+"?"))return;approve.disabled=true;reject.disabled=true;api("/api/admin/creator-applications/"+a.id+"/review",{method:"PATCH",body:JSON.stringify({decision:decision})}).then(function(){loadApplications();loadUsers();loadStats();}).catch(function(e){$("applications-msg").textContent=e.message;approve.disabled=false;reject.disabled=false;});}
+        function review(decision){if(!confirm((decision==="approved"?"¿Aprobar":"¿Rechazar")+" la solicitud de "+a.email+"?"))return;approve.disabled=true;reject.disabled=true;api("/api/admin/creator-applications/"+a.id+"/review",{method:"PATCH",body:JSON.stringify({decision:decision,note:note.value.trim()})}).then(function(){loadApplications();loadUsers();loadStats();}).catch(function(e){$("applications-msg").textContent=e.message;approve.disabled=false;reject.disabled=false;});}
         approve.addEventListener("click",function(){review("approved");});reject.addEventListener("click",function(){review("rejected");});cell.append(approve,reject);tr.appendChild(cell);tb.appendChild(tr);
       });
     }).catch(function(e){$("applications-msg").textContent=e.message;});
