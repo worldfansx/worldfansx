@@ -122,8 +122,8 @@ router.get("/users", async (req, res, next) => {
       `SELECT id, email, role, status, email_verified_at, created_at
        FROM users
        WHERE ($1 = '' OR email ILIKE '%' || $1 || '%')
-         AND ($2 = '' OR role = $2)
-         AND ($3 = '' OR status = $3)
+         AND ($2 = '' OR role::text = $2)
+         AND ($3 = '' OR status::text = $3)
        ORDER BY created_at DESC
        LIMIT $4`,
       [search, role, status, limit]
