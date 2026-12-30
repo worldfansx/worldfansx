@@ -12,9 +12,12 @@ form.addEventListener("submit",e=>{
  e.preventDefault();
  const country=$("#countryCode").selectedOptions[0];
  const digits=$("#phoneNumber").value.trim().replace(/\D/g,"");
+ const password=$("#accountPassword").value;
  const feedback=$("#phoneFeedback");
  if(digits.length<6||digits.length>15){feedback.textContent="Revisa el número. Debe tener entre 6 y 15 dígitos.";return;}
- feedback.textContent="Acceso de vista previa habilitado para "+country.textContent+". No se envió SMS ni se creó una cuenta verificada.";
+ if(password.length<8){feedback.textContent="La contraseña debe tener al menos 8 caracteres.";return;}
+ feedback.textContent="Datos válidos para la vista previa de "+country.textContent+". No se envió SMS, no se guardó la contraseña y todavía no se creó una cuenta.";
+ form.reset();
  closeModal();
- showToast("Entraste al modo de vista previa de TIMROYAL. Las cuentas y apuestas siguen desactivadas.");
+ showToast("Vista previa abierta. El registro y el inicio de sesión reales aún están en preparación.");
 });
