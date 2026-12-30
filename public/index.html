@@ -12,7 +12,7 @@
 <footer><div class="footer-brand">♛ TIMROYAL</div><p>Solo para mayores de 18 años. No se aceptan apuestas ni depósitos en esta versión.</p><p>Las apuestas con dinero real permanecerán deshabilitadas hasta obtener las autorizaciones, certificaciones y controles exigidos por la normativa aplicable.</p><small>© 2026 TIMROYAL · Royal Gaming Club</small></footer></main>
 <div class="modal hidden" id="accessModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button class="close" id="closeModal" aria-label="Cerrar">×</button><div class="modal-crown">♛</div><h2 id="modalTitle">Acceso TIMROYAL</h2><p id="modalIntro">Entra con el país, teléfono y contraseña de tu cuenta.</p>
 <form id="phoneAccessForm" class="phone-form">
-<div id="usernameField"><label for="accountUsername">Nombre de usuario</label><input id="accountUsername" name="username" type="text" autocomplete="username" placeholder="Ej. jugador_2026" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}"><small>De 3 a 20 caracteres. Puedes usar letras, números y guion bajo.</small></div>
+<div id="usernameField"><label for="accountUsername">Nombre de usuario</label><input id="accountUsername" name="username" type="text" autocomplete="username" placeholder="Ej. jugador_2026" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}"><small>De 3 a 20 caracteres. Puedes usar letras, números y guion bajo.</small><label for="accountEmail">Correo electrónico</label><input id="accountEmail" name="email" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" maxlength="254" required><small>Usaremos este correo como dato de tu cuenta.</small></div>
 <label for="countryCode">País</label>
 <select id="countryCode" required>
 <option value="+1" data-country="DO" selected>🇩🇴 República Dominicana (+1)</option>
@@ -40,4 +40,4 @@
 <input id="accountPassword" name="password" type="password" autocomplete="new-password" placeholder="Crea una contraseña (mínimo 8 caracteres)" minlength="8" maxlength="72" required>
 <button class="primary" id="accessSubmit" type="submit">Entrar a TIMROYAL</button><button class="outline" id="modeSwitch" type="button">¿No tienes cuenta? · Registrarse</button>
 <p id="phoneFeedback" class="phone-feedback" aria-live="polite">El número no se verifica por SMS en esta fase. No uses una contraseña que tengas en otros servicios.</p>
-</form></div></div><div class="toast" id="toast" role="status"></div><script src="/app.js?v=username-1" defer></script></body></html>
+</form></div></div><div class="toast" id="toast" role="status"></div><script src="/app.js?v=email-1" defer></script></body></html>
