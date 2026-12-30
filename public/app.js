@@ -44,3 +44,30 @@ form.addEventListener("submit",async e=>{
  finally{submit.disabled=false;submit.textContent=accessMode==="register"?"Crear cuenta":"Entrar a TIMROYAL";}
 });
 fetch("/api/me",{credentials:"same-origin"}).then(r=>r.json()).then(data=>{if(data.authenticated)renderUser(data.user);}).catch(()=>{});
+
+const depositModal=$("#depositModal"),depositForm=$("#depositForm");
+function money(cents){return "$"+(Number(cents||0)/100).toFixed(2);}
+async function loadWallet(){
+ if(!currentUser)return;
+ try{
+  const r=await fetch("/api/wallet",{credentials:"same-origin"});if(!r.ok)return;const d=await r.json();
+  const strong=$(".wallet-balance strong");if(strong)strong.innerHTML=money(d.wallet.balance_cents)+' <span>USD</span>';
+  const note=$(".wallet-balance p");if(note)note.textContent="Las solicitudes se revisan manualmente. El saldo solo cambia cuando el ingreso real se verifica y la solicitud se confirma.";
+  const list=$("#walletRequests");if(list)list.innerHTML=(d.requests||[]).map(x=>'<div class="wallet-request"><span>Solicitud #'+x.id+' · '+money(x.amount_cents)+'</span><b>'+({pending:"Pendiente de revisión",approved:"Aprobada",rejected:"Rechazada"}[x.status]||x.status)+'</b></div>').join("");
+ }catch{}
+}
+$("#requestDepositBtn")?.addEventListener("click",()=>{if(!currentUser){openModal("login");showToast("Inicia sesión para solicitar una recarga.");return;}depositModal.classList.remove("hidden");});
+$("#closeDeposit")?.addEventListener("click",()=>depositModal.classList.add("hidden"));
+depositModal?.addEventListener("click",e=>{if(e.target===depositModal)depositModal.classList.add("hidden");});
+depositForm?.addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser){showToast("Inicia sesión primero.");return;}
+ const btn=$("#depositSubmit"),feedback=$("#depositFeedback");btn.disabled=true;btn.textContent="Enviando…";
+ try{
+  const r=await fetch("/api/deposits",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({amount:$("#depositAmount").value,bank:$("#depositBank").value,senderName:$("#senderName").value,reference:$("#transferReference").value})});
+  const d=await r.json();if(!r.ok){feedback.textContent=d.error||"No se pudo enviar.";return;}
+  feedback.textContent=d.message;depositForm.reset();await loadWallet();showToast("Solicitud enviada.");
+ }catch{feedback.textContent="No se pudo conectar. Inténtalo de nuevo.";}
+ finally{btn.disabled=false;btn.textContent="Enviar solicitud";}
+});
+const baseRenderUser=renderUser;
+renderUser=function(user){baseRenderUser(user);if(user)loadWallet();};
