@@ -44,3 +44,13 @@
 .wallet-requests{width:100%;display:grid;gap:8px;margin-top:12px}
 .wallet-request{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #65491f;padding:10px 2px;color:#e9d7b9;font-size:12px}
 .wallet-request b{color:#f5cf70}
+
+
+/* Payment options are shown only inside the deposit flow. */
+.deposit-methods{margin:18px 0 22px;padding:16px;border:1px solid rgba(201,160,83,.28);border-radius:14px;background:rgba(12,9,8,.72)}
+.deposit-method-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.deposit-method{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid rgba(201,160,83,.22);border-radius:10px;background:rgba(255,255,255,.035)}
+.deposit-method b{color:#f2d49b;font-size:.9rem}
+.deposit-method span{font-size:.76rem;color:#b8aaa0}
+.deposit-method.pending{opacity:.65}
+@media(max-width:520px){.deposit-method-list{grid-template-columns:1fr}}
