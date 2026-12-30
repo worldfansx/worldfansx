@@ -40,3 +40,7 @@
 .wallet-actions button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
 .wallet-status{color:#f0cc79;font-size:11px}
 @media(max-width:600px){.wallet-panel{padding:17px}.wallet-heading h2{font-size:25px}.wallet-balance strong{font-size:38px}.wallet-actions button{flex:1}}
+
+.wallet-requests{width:100%;display:grid;gap:8px;margin-top:12px}
+.wallet-request{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #65491f;padding:10px 2px;color:#e9d7b9;font-size:12px}
+.wallet-request b{color:#f5cf70}
