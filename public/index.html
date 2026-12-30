@@ -1,68 +1,14 @@
 <!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Descubre creadores, conecta con comunidades y apoya contenido exclusivo en WORLDFANSX. Tu espacio para descubrir y disfrutar."><meta name="theme-color" content="#070609"><meta property="og:title" content="WORLDFANSX — Conecta. Disfruta. Apoya."><meta property="og:description" content="Descubre creadores y comunidades de todo el mundo."><meta property="og:type" content="website">
-<title>WORLDFANSX — Conecta. Disfruta. Apoya.</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css?v=20261214-visual-refresh">
-<script src="/app.js?v=20261213-creator-cards" defer></script>
-</head>
-<body class="home-page">
-<header class="topbar home-topbar">
-<a class="brand" href="/"><span class="brand-crown">♛</span><span>WORLD</span>FANS<span class="x">X</span></a>
-<nav class="main-nav"><a class="active" href="/"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9"/><path d="M9 21v-7h6v7"/></svg> Inicio</a><a href="#creadores"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg> Explorar</a><a href="#creadores"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg> Creadores</a><a href="#categorias"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg> Categorías</a></nav>
-<div class="home-search"><span>⌕</span><input id="creator-search" type="search" placeholder="Buscar creadores..." aria-label="Buscar creadores"></div>
-<div class="nav-actions"><a class="login" href="#iniciar-sesion">Iniciar sesión</a><a class="button small" href="#registro">Registrarse</a></div>
-<button id="mobile-menu-button" class="mobile-menu-button" aria-label="Abrir menú" aria-expanded="false">☰</button>
-</header>
-<main>
-<section class="auth-area" id="acceso" hidden>
-<section class="section signup auth-card" id="registro" hidden><p class="eyebrow">FORMA PARTE</p><h2>Tu mundo comienza aquí.</h2><p class="muted">Crea tu cuenta gratis y descubre WORLDFANSX.</p><p class="auth-legal">Al continuar, aceptas nuestros términos y confirmas que tienes al menos 18 años.</p><button class="auth-switch" type="button" data-auth-switch="login">¿Ya tienes cuenta? Inicia sesión</button>
-<form id="register-form"><label>Correo electrónico<input name="email" type="email" placeholder="tu@correo.com" required></label><label>Contraseña<input name="password" type="password" minlength="12" placeholder="Mínimo 12 caracteres" required></label><label>Tipo de cuenta<select name="role"><option value="fan">Fan</option></select></label><button class="button" type="submit">Crear cuenta gratis</button><p id="form-message" role="status"></p></form></section>
-<section class="section signup auth-card" id="iniciar-sesion"><p class="eyebrow">BIENVENIDO DE NUEVO</p><h2>Inicia sesión.</h2><p class="muted">Entra a tu espacio personal con tu correo y contraseña.</p><button class="auth-switch" type="button" data-auth-switch="register">¿No tienes cuenta? Créala aquí</button>
-<form id="login-form"><label>Correo electrónico<input id="login-email" name="email" type="email" autocomplete="username" placeholder="tu@correo.com" required></label><label>Contraseña<input id="login-password" name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">Iniciar sesión</button><p id="login-message" class="auth-message" role="status"></p></form><p class="auth-legal">Al iniciar sesión, aceptas nuestros términos y confirmas que tienes al menos 18 años.</p><p id="session-state" class="auth-message" role="status"></p><button id="logout-button" class="button small" type="button" hidden>Cerrar sesión</button></section>
-</section>
-<section class="showcase-hero">
-<div class="showcase-copy">
-<p class="eyebrow"><span></span> EL MUNDO DE LOS CREADORES</p>
-<h1>WORLD<span>FANSX</span></h1>
-<h2>Conecta. Disfruta. Apoya.</h2>
-<p class="showcase-lead">La plataforma internacional de creadores donde tú decides qué ver, a quién apoyar y cómo hacerlo.</p>
-<ul class="hero-benefits"><li><b><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></b> Creadores de todo el mundo</li><li><b><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg></b> Contenido exclusivo</li><li><b><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 8h18"/><path d="M16 14h2"/></svg></b> Suscripciones y compras</li><li><b><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 8.8c0 5.2-8.8 10.2-8.8 10.2S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7z"/></svg></b> Comunidad global</li></ul>
-<div class="hero-actions"><a class="button" href="#registro">Crear cuenta gratis <span>→</span></a><a class="button outline" href="#creadores">Explorar ahora</a></div>
-<div class="hero-proof"><div class="proof-avatars"><i>W</i><i>F</i><i>X</i><i>+</i></div><div><strong>Únete hoy</strong><small>Una comunidad en crecimiento</small></div></div>
-</div>
-<div class="showcase-visual" aria-label="Imagen editorial de una creadora">
-<div class="visual-glow"></div><div class="visual-crown">♛</div>
-<div class="visual-photo"></div>
-<div class="visual-caption"><span class="live-dot"></span> DESCUBRE NUEVOS CREADORES</div>
-<div class="visual-orbit"></div>
-</div>
-</section>
-<section class="creator-section" id="creadores">
-<div class="section-head"><div><p class="eyebrow">DESCUBRE NUEVAS COMUNIDADES</p><h2>Creadores destacados <span>✦</span></h2></div><a href="#creadores" class="text-link">Ver todos <b>→</b></a></div>
-<div id="creator-grid" class="creator-grid" aria-live="polite" aria-busy="true"><p class="creator-loading">Cargando creadores...</p></div>
-</section>
-<section class="how-section" aria-labelledby="how-title"><div class="section-head"><div><p class="eyebrow">SIMPLE, DIRECTO Y PARA TODOS</p><h2 id="how-title">Tu comunidad está a un clic.</h2><p class="how-intro">WORLDFANSX reúne a fans y creadores en un solo lugar. Descubre, conoce y apoya a quienes te inspiran.</p></div></div><div class="how-grid"><article><span class="how-number">01</span><div class="how-icon">⌕</div><h3>Descubre</h3><p>Explora perfiles y encuentra creadores que conecten con tus intereses.</p></article><article><span class="how-number">02</span><div class="how-icon">♡</div><h3>Conecta</h3><p>Conoce sus comunidades y sigue las novedades de tus perfiles favoritos.</p></article><article><span class="how-number">03</span><div class="how-icon">♛</div><h3>Apoya</h3><p>Cuando las funciones de pago estén habilitadas, podrás apoyar contenido exclusivo.</p></article></div></section>\n<section class="category-section" id="categorias">
-<div class="section-head"><div><p class="eyebrow">EXPLORA A TU MANERA</p><h2>Categorías populares</h2></div></div>
-<div class="category-grid"><a href="#creadores"><span>✦</span><strong>Estilo de vida</strong><small>Creadores y comunidad</small></a><a href="#creadores"><span>▣</span><strong>Fitness</strong><small>Rutinas e inspiración</small></a><a href="#creadores"><span>♫</span><strong>Música</strong><small>Talento y creatividad</small></a><a href="#creadores"><span>◈</span><strong>Arte y belleza</strong><small>Ideas y expresión</small></a><a href="#creadores"><span>◎</span><strong>Otros</strong><small>Descubre algo nuevo</small></a></div>
-</section>
-<section class="join-banner"><div><p class="eyebrow">TU COMUNIDAD TE ESPERA</p><h2>Únete a <span>WORLDFANSX</span></h2><p>Empieza hoy y forma parte de una comunidad global de creadores y fans.</p><a class="button" href="#registro">Registrarse ahora →</a></div><div class="join-globe">◎</div></section>
-<section class="commission-section" aria-label="Distribución de ingresos">
-<div class="commission-inner">
-<p class="eyebrow">REPARTO TRANSPARENTE</p>
-<h2>Tu contenido. Tu comunidad. <span>Tu 85%.</span></h2>
-<div class="commission-split">
-<div><strong>85%</strong><b>Para el creador</b><small>Participación del creador en cada venta o suscripción elegible.</small></div>
-<div><strong>15%</strong><b>Para WORLDFANSX</b><small>Comisión de la plataforma por operar el servicio.</small></div>
-</div>
-<p class="commission-note">La distribución se aplicará a los ingresos procesados cuando se integre y habilite un proveedor de pagos. Las comisiones del procesador, impuestos y ajustes legales se mostrarán por separado antes de activar los cobros.</p>
-</div>
-</section>
-<section class="trust-strip"><div><b>♢</b><span><strong>Tu privacidad</strong><small>Tu espacio, tus decisiones</small></span></div><div><b>ϟ</b><span><strong>Acceso global</strong><small>Desde donde estés</small></span></div><div><b>♧</b><span><strong>Comunidad</strong><small>Creadores y fans</small></span></div><div><b>♛</b><span><strong>Para creadores</strong><small>Herramientas para crecer</small></span></div></section>
-
-</main>
-<footer class="home-footer"><a class="brand" href="/"><span class="brand-crown">♛</span><span>WORLD</span>FANS<span class="x">X</span></a><p>CONECTA. DISFRUTA. APOYA.</p><small>© <span id="year"></span> WORLDFANSX. Todos los derechos reservados.</small></footer>
-</body></html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090504"><meta name="description" content="TIMROYAL Royal Gaming Club. Experiencia de juegos de demostración."><title>TIMROYAL | Royal Gaming Club</title><link rel="stylesheet" href="/styles.css"></head>
+<body><div class="top-glow"></div>
+<header class="site-head"><a class="brand" href="#inicio" aria-label="TIMROYAL inicio"><span class="crown">♛</span><span class="wordmark">TIMROYAL</span><span class="tagline">ROYAL GAMING CLUB</span></a><div class="head-actions"><button class="outline" id="loginBtn">♟ Iniciar Sesión</button><button class="primary" id="registerBtn">♟ Registrarse</button></div></header>
+<nav class="nav"><a class="active" href="#inicio">⌂ <span>Inicio</span></a><a href="#juegos">🎮 <span>Juegos</span></a><a href="#perfil">🏆 <span>Mi Perfil</span></a><a href="#promos">🎁 <span>Promociones</span></a><a href="#ayuda">ⓘ <span>Ayuda</span></a><a href="#configuracion">⚙ <span>Configuración</span></a></nav>
+<main id="inicio"><section class="welcome"><div><p class="eyebrow">BIENVENIDO AL CLUB</p><h1>La experiencia <em>real</em><br>comienza aquí.</h1><p>Descubre nuestros juegos clásicos en una experiencia de estilo royal.</p><a class="primary big" href="#juegos">Explorar juegos <span>→</span></a></div><div class="hero-art" aria-hidden="true"><div class="coin coin-a">♛</div><div class="coin coin-b">★</div><div class="hero-chip">TR</div><div class="orbit"></div></div></section>
+<section class="balance-bar"><div><small>SALDO DE DEMOSTRACIÓN</small><strong id="balance">1,000 <span>créditos</span></strong></div><div class="demo-tag">MODO DEMOSTRACIÓN · SIN DINERO REAL</div><button class="outline small" id="resetBtn">Reiniciar créditos</button></section>
+<section id="juegos" class="section"><div class="section-title"><div><p class="eyebrow">ELIGE TU JUEGO</p><h2>Juegos destacados</h2></div><span class="gold-line"></span></div><div class="games">
+<article class="game-card slots-card"><div class="game-art slots-art"><div class="slot-machine"><div class="reel">7</div><div class="reel">7</div><div class="reel">7</div></div><span class="spark s1">✦</span><span class="spark s2">✧</span></div><div class="game-info"><div class="game-type">CLÁSICO · TRAGAMONEDAS</div><h3>Tragamonedas</h3><p>Gira los rodillos y descubre la combinación.</p><div class="game-controls"><label>Apuesta <select id="slotBet"><option>10</option><option>20</option><option>50</option><option>100</option></select> créditos</label><button class="primary play" id="spinBtn">▶ JUGAR AHORA</button></div><p class="game-result" id="slotResult" aria-live="polite">Tres símbolos iguales: premio demo.</p></div></article>
+<article class="game-card roulette-card"><div class="game-art roulette-art"><div class="roulette-wheel"><div class="wheel-center">♛</div></div><div class="ball"></div></div><div class="game-info"><div class="game-type">CLÁSICO · RULETA EUROPEA</div><h3>Ruleta</h3><p>Elige un color o par/impar y prueba suerte.</p><div class="game-controls"><label>Apuesta <select id="rouletteBet"><option>10</option><option>20</option><option>50</option><option>100</option></select> créditos</label><button class="primary play" id="rouletteBtn">▶ JUGAR AHORA</button></div><div class="choices"><button data-choice="Rojo">Rojo</button><button data-choice="Negro">Negro</button><button data-choice="Par">Par</button><button data-choice="Impar">Impar</button></div><p class="game-result" id="rouletteResult" aria-live="polite">Selecciona tu apuesta para jugar.</p></div></article></div></section>
+<section id="promos" class="promo"><div><p class="eyebrow">THE ROYAL EXPERIENCE</p><h2>Juega con estilo. Vive la emoción.</h2><p>Una experiencia de entretenimiento con transparencia y juego responsable.</p></div><div class="promo-crown">♛</div></section>
+<section class="info-grid"><article id="perfil"><span>♙</span><h3>Mi perfil</h3><p>Consulta tu saldo y actividad de esta sesión demo.</p><strong id="plays">0 partidas</strong></article><article id="ayuda"><span>ⓘ</span><h3>Ayuda</h3><p>Esta versión es una demostración. No procesa pagos ni entrega premios monetarios.</p><a href="mailto:soporte@timroyal.example">Contactar soporte</a></article><article id="configuracion"><span>⚙</span><h3>Configuración</h3><p>Respeta tus límites. Puedes salir y reiniciar los créditos demo.</p><button class="text-btn" id="logoutBtn">Cerrar sesión demo</button></article></section>
+<footer><div class="footer-brand">♛ TIMROYAL</div><p>Solo para mayores de 18 años. Entretenimiento de demostración con créditos ficticios sin valor monetario.</p><p>Las apuestas con dinero real permanecerán deshabilitadas hasta completar licencias, controles de edad e identidad, protección al jugador y aprobación del proveedor de pagos.</p><small>© 2026 TIMROYAL · Royal Gaming Club</small></footer></main>
+<div class="modal hidden" id="accessModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button class="close" id="closeModal" aria-label="Cerrar">×</button><div class="modal-crown">♛</div><h2 id="modalTitle">Acceso TIMROYAL</h2><p>La creación de cuentas reales se habilitará después de configurar la verificación de identidad y los controles regulatorios. Por ahora puedes probar los juegos en modo demostración.</p><button class="primary" id="demoContinue">Entrar a la demostración</button></div></div><div class="toast" id="toast" role="status"></div><script src="/app.js" defer></script></body></html>
