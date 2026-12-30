@@ -203,7 +203,7 @@ async function api(req,res,url) {
     if(!["bank_transfer","banreservas","popular","bhd","qik"].includes(bank)||sender.length<3||sender.length>120||reference.length<6||reference.length>100) return json(res,400,{error:"Completa banco, titular y referencia de transferencia."});
     let receipt=null, receiptMime=null, receiptName=null;
     if(d.receiptData){
-      const match=String(d.receiptData).match(/^data:(image\\/(?:jpeg|png)|application\\/pdf);base64,([A-Za-z0-9+/=]+)$/);
+      const match=String(d.receiptData).match(/^data:(image\/(?:jpeg|png)|application\/pdf);base64,([A-Za-z0-9+/=]+)$/);
       if(!match) return json(res,400,{error:"El comprobante debe ser una imagen JPG/PNG o un PDF."});
       receipt=Buffer.from(match[2],"base64"); receiptMime=match[1]; receiptName=String(d.receiptName||"comprobante").replace(/[^A-Za-z0-9._-]/g,"_").slice(0,180);
       if(!receipt.length||receipt.length>3*1024*1024) return json(res,400,{error:"El comprobante no puede superar 3 MB."});
@@ -213,7 +213,7 @@ async function api(req,res,url) {
     const r=await pool.query("INSERT INTO timroyal_deposit_requests(user_id,amount_cents,bank_code,sender_name,transfer_reference,receipt_data,receipt_mime,receipt_name) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,amount_cents,status,created_at",[user.id,cents,bank,sender,reference,receipt,receiptMime,receiptName]);
     return json(res,201,{ok:true,request:r.rows[0],message:"Solicitud recibida. El saldo no se acredita hasta verificar el ingreso real."});
   }
-  if(req.method==="GET" && /^\\/api\\/admin\\/deposits\\/\\d+\\/receipt$/.test(url.pathname)) {
+  if(req.method==="GET" && /^\/api\/admin\/deposits\/\\d+\/receipt$/.test(url.pathname)) {
     const supplied=String(req.headers.authorization||"").replace(/^Bearer /i,"");
     if(!ADMIN_TOKEN||supplied.length!==ADMIN_TOKEN.length||!timingSafeEqual(Buffer.from(supplied),Buffer.from(ADMIN_TOKEN))) return json(res,401,{error:"Acceso administrativo no autorizado."});
     const id=Number(url.pathname.split("/")[4]);
