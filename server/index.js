@@ -119,7 +119,7 @@ async function api(req,res,url) {
     if(url.pathname==="/api/register") {
       const username=String(data.username||"").trim();
       const email=String(data.email||"").trim().toLowerCase();
-      if(!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || email.length>254) return json(res,400,{error:"Introduce un correo electrónico válido."});
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254) return json(res,400,{error:"Introduce un correo electrónico válido."});
       if(!/^[A-Za-z0-9_]{3,20}$/.test(username)) return json(res,400,{error:"El nombre de usuario debe tener entre 3 y 20 caracteres: letras, números o guion bajo."});
       const hashed=await hashPassword(password);
       try {
