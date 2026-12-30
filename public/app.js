@@ -32,7 +32,8 @@ form.addEventListener("submit",async e=>{
  const country=$("#countryCode").selectedOptions[0],digits=$("#phoneNumber").value.trim().replace(/\D/g,""),password=$("#accountPassword").value,username=$("#accountUsername").value.trim(),email=$("#accountEmail").value.trim().toLowerCase(),feedback=$("#phoneFeedback");
  if(digits.length<6||digits.length>15){feedback.textContent="Revisa el número. Debe tener entre 6 y 15 dígitos.";return;}
  if(password.length<8){feedback.textContent="La contraseña debe tener al menos 8 caracteres.";return;}
- if(accessMode==="register"&&(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)){feedback.textContent="Introduce un correo electrónico válido.";return;}\n if(accessMode==="register"&&!/^[A-Za-z0-9_]{3,20}$/.test(username)){feedback.textContent="El nombre de usuario debe tener entre 3 y 20 caracteres: letras, números o guion bajo.";return;}
+ if(accessMode==="register"&&(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)){feedback.textContent="Introduce un correo electrónico válido.";return;}
+ if(accessMode==="register"&&!/^[A-Za-z0-9_]{3,20}$/.test(username)){feedback.textContent="El nombre de usuario debe tener entre 3 y 20 caracteres: letras, números o guion bajo.";return;}
  const submit=$("#accessSubmit");submit.disabled=true;submit.textContent="Conectando…";
  try{
   const response=await fetch(accessMode==="register"?"/api/register":"/api/login",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({countryCode:country.dataset.country,dialCode:country.value,phone:digits,password,username,email})});
