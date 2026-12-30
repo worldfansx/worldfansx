@@ -3,7 +3,7 @@ const modal=$("#accessModal"), form=$("#phoneAccessForm");
 let accessMode="login";
 let currentUser=null;
 function showToast(message){const toast=$("#toast");toast.textContent=message;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),3500);}
-function openModal(mode="login"){accessMode=mode;$("#modalTitle").textContent=mode==="register"?"Crear cuenta TIMROYAL":"Iniciar sesión";$("#modalIntro").textContent=mode==="register"?"Crea tu cuenta con país, teléfono y contraseña. No se necesita SMS para esta prueba.":"Entra con el país, teléfono y contraseña de tu cuenta.";$("#accessSubmit").textContent=mode==="register"?"Crear cuenta":"Entrar a TIMROYAL";$("#modeSwitch").textContent=mode==="register"?"Ya tengo una cuenta · Iniciar sesión":"¿No tienes cuenta? · Registrarse";$("#accountPassword").setAttribute("autocomplete",mode==="register"?"new-password":"current-password");$("#phoneFeedback").textContent="El número no se verifica por SMS en esta fase. No uses una contraseña que tengas en otros servicios.";modal.classList.remove("hidden");}
+function openModal(mode="login"){accessMode=mode;$("#usernameField").hidden=mode!=="register";$("#accountUsername").required=mode==="register";$("#modalTitle").textContent=mode==="register"?"Crear cuenta TIMROYAL":"Iniciar sesión";$("#modalIntro").textContent=mode==="register"?"Crea tu cuenta con país, teléfono y contraseña. No se necesita SMS para esta prueba.":"Entra con el país, teléfono y contraseña de tu cuenta.";$("#accessSubmit").textContent=mode==="register"?"Crear cuenta":"Entrar a TIMROYAL";$("#modeSwitch").textContent=mode==="register"?"Ya tengo una cuenta · Iniciar sesión":"¿No tienes cuenta? · Registrarse";$("#accountPassword").setAttribute("autocomplete",mode==="register"?"new-password":"current-password");$("#phoneFeedback").textContent="El número no se verifica por SMS en esta fase. No uses una contraseña que tengas en otros servicios.";modal.classList.remove("hidden");}
 function closeModal(){modal.classList.add("hidden");}
 $("#loginBtn").addEventListener("click",()=>openModal("login"));
 $("#registerBtn").addEventListener("click",()=>openModal("register"));
@@ -14,9 +14,9 @@ function renderUser(user){
  currentUser=user;
  const actions=$(".head-actions");
  if(user){
-  actions.innerHTML='<span class="outline" id="signedInLabel">Cuenta activa · '+user.phone+'</span><button class="primary" id="logoutBtn">Cerrar sesión</button>';
+  actions.innerHTML='<span class="outline" id="signedInLabel">@'+(user.username||user.phone)+'</span><button class="primary" id="logoutBtn">Cerrar sesión</button>';
   $("#logoutBtn").addEventListener("click",logout);
-  const balance=$(".balance-bar");balance.innerHTML='<div><small>SESIÓN INICIADA</small><strong>Bienvenido a TIMROYAL · '+user.phone+'</strong></div><div class="demo-tag">CUENTA DE PRUEBA · SIN APUESTAS</div>';
+  const balance=$(".balance-bar");balance.innerHTML='<div><small>SESIÓN INICIADA</small><strong>Bienvenido, @'+(user.username||user.phone)+'</strong></div><div class="demo-tag">CUENTA DE PRUEBA · SIN APUESTAS</div>';
  } else {
   actions.innerHTML='<button class="outline" id="loginBtn">♟ Iniciar Sesión</button><button class="primary" id="registerBtn">♟ Registrarse</button>';
   $("#loginBtn").addEventListener("click",()=>openModal("login"));
@@ -29,15 +29,16 @@ async function logout(){
 }
 form.addEventListener("submit",async e=>{
  e.preventDefault();
- const country=$("#countryCode").selectedOptions[0],digits=$("#phoneNumber").value.trim().replace(/\D/g,""),password=$("#accountPassword").value,feedback=$("#phoneFeedback");
+ const country=$("#countryCode").selectedOptions[0],digits=$("#phoneNumber").value.trim().replace(/\D/g,""),password=$("#accountPassword").value,username=$("#accountUsername").value.trim(),feedback=$("#phoneFeedback");
  if(digits.length<6||digits.length>15){feedback.textContent="Revisa el número. Debe tener entre 6 y 15 dígitos.";return;}
  if(password.length<8){feedback.textContent="La contraseña debe tener al menos 8 caracteres.";return;}
+ if(accessMode==="register"&&!/^[A-Za-z0-9_]{3,20}$/.test(username)){feedback.textContent="El nombre de usuario debe tener entre 3 y 20 caracteres: letras, números o guion bajo.";return;}
  const submit=$("#accessSubmit");submit.disabled=true;submit.textContent="Conectando…";
  try{
-  const response=await fetch(accessMode==="register"?"/api/register":"/api/login",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({countryCode:country.dataset.country,dialCode:country.value,phone:digits,password})});
+  const response=await fetch(accessMode==="register"?"/api/register":"/api/login",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({countryCode:country.dataset.country,dialCode:country.value,phone:digits,password,username})});
   const data=await response.json();
   if(!response.ok){feedback.textContent=data.error||"No se pudo completar el acceso.";return;}
-  renderUser(data.user);form.reset();closeModal();showToast(accessMode==="register"?"Cuenta creada. Ya puedes entrar.":"Sesión iniciada correctamente.");
+  renderUser(data.user);form.reset();$("#usernameField").hidden=true;$("#accountUsername").required=false;closeModal();showToast(accessMode==="register"?"Cuenta creada. Ya puedes entrar.":"Sesión iniciada correctamente.");
  }catch{feedback.textContent="No se pudo conectar. Comprueba tu conexión e inténtalo otra vez.";}
  finally{submit.disabled=false;submit.textContent=accessMode==="register"?"Crear cuenta":"Entrar a TIMROYAL";}
 });
