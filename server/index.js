@@ -75,6 +75,9 @@ async function ensureSchema() {
       status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
       reviewed_by VARCHAR(120), reviewed_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE timroyal_deposit_requests ADD COLUMN IF NOT EXISTS receipt_data BYTEA;
+    ALTER TABLE timroyal_deposit_requests ADD COLUMN IF NOT EXISTS receipt_mime VARCHAR(40);
+    ALTER TABLE timroyal_deposit_requests ADD COLUMN IF NOT EXISTS receipt_name VARCHAR(180);
     CREATE INDEX IF NOT EXISTS timroyal_deposit_requests_status_idx ON timroyal_deposit_requests(status,created_at DESC);
     CREATE TABLE IF NOT EXISTS timroyal_payment_methods (
       code VARCHAR(40) PRIMARY KEY,
@@ -117,7 +120,7 @@ function rateLimit(req, res) {
   return true;
 }
 async function body(req) {
-  let raw=""; for await (const chunk of req) { raw+=chunk; if(raw.length>8192) throw new Error("Solicitud demasiado grande."); }
+  let raw=""; for await (const chunk of req) { raw+=chunk; if(raw.length>5*1024*1024) throw new Error("Solicitud demasiado grande. El comprobante no puede superar 3 MB."); }
   return JSON.parse(raw || "{}");
 }
 function validateIdentity(data) {
@@ -198,14 +201,32 @@ async function api(req,res,url) {
     const amount=Number(d.amount), cents=Math.round(amount*100), bank=String(d.bank||""), sender=String(d.senderName||"").trim(), reference=String(d.reference||"").trim();
     if(!Number.isFinite(amount)||cents<100||cents>100000000||Math.abs(amount*100-cents)>0.001) return json(res,400,{error:"El importe debe estar entre US$1.00 y US$1,000,000.00."});
     if(!["bank_transfer","banreservas","popular","bhd","qik"].includes(bank)||sender.length<3||sender.length>120||reference.length<6||reference.length>100) return json(res,400,{error:"Completa banco, titular y referencia de transferencia."});
-    const r=await pool.query("INSERT INTO timroyal_deposit_requests(user_id,amount_cents,bank_code,sender_name,transfer_reference) VALUES($1,$2,$3,$4,$5) RETURNING id,amount_cents,status,created_at",[user.id,cents,bank,sender,reference]);
+    let receipt=null, receiptMime=null, receiptName=null;
+    if(d.receiptData){
+      const match=String(d.receiptData).match(/^data:(image\\/(?:jpeg|png)|application\\/pdf);base64,([A-Za-z0-9+/=]+)$/);
+      if(!match) return json(res,400,{error:"El comprobante debe ser una imagen JPG/PNG o un PDF."});
+      receipt=Buffer.from(match[2],"base64"); receiptMime=match[1]; receiptName=String(d.receiptName||"comprobante").replace(/[^A-Za-z0-9._-]/g,"_").slice(0,180);
+      if(!receipt.length||receipt.length>3*1024*1024) return json(res,400,{error:"El comprobante no puede superar 3 MB."});
+      const valid=receiptMime==="application/pdf"?receipt.subarray(0,5).toString()==="%PDF-":receiptMime==="image/png"?receipt.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])):receipt[0]===0xff&&receipt[1]===0xd8&&receipt[2]===0xff;
+      if(!valid) return json(res,400,{error:"El archivo no parece ser un comprobante válido."});
+    }
+    const r=await pool.query("INSERT INTO timroyal_deposit_requests(user_id,amount_cents,bank_code,sender_name,transfer_reference,receipt_data,receipt_mime,receipt_name) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,amount_cents,status,created_at",[user.id,cents,bank,sender,reference,receipt,receiptMime,receiptName]);
     return json(res,201,{ok:true,request:r.rows[0],message:"Solicitud recibida. El saldo no se acredita hasta verificar el ingreso real."});
+  }
+  if(req.method==="GET" && /^\\/api\\/admin\\/deposits\\/\\d+\\/receipt$/.test(url.pathname)) {
+    const supplied=String(req.headers.authorization||"").replace(/^Bearer /i,"");
+    if(!ADMIN_TOKEN||supplied.length!==ADMIN_TOKEN.length||!timingSafeEqual(Buffer.from(supplied),Buffer.from(ADMIN_TOKEN))) return json(res,401,{error:"Acceso administrativo no autorizado."});
+    const id=Number(url.pathname.split("/")[4]);
+    const file=await pool.query("SELECT receipt_data,receipt_mime,receipt_name FROM timroyal_deposit_requests WHERE id=$1",[id]);
+    if(!file.rows[0]?.receipt_data) return json(res,404,{error:"No hay comprobante adjunto."});
+    res.writeHead(200,{"content-type":file.rows[0].receipt_mime,"content-disposition":`inline; filename="${file.rows[0].receipt_name||"comprobante"}"`,"cache-control":"no-store","x-content-type-options":"nosniff"});
+    return res.end(file.rows[0].receipt_data);
   }
   if(url.pathname==="/api/admin/deposits" || url.pathname==="/api/admin/deposits/approve") {
     const supplied=String(req.headers.authorization||"").replace(/^Bearer /i,"");
     if(!ADMIN_TOKEN||supplied.length!==ADMIN_TOKEN.length||!timingSafeEqual(Buffer.from(supplied),Buffer.from(ADMIN_TOKEN))) return json(res,401,{error:"Acceso administrativo no autorizado."});
     if(req.method==="GET"&&url.pathname==="/api/admin/deposits") {
-      const r=await pool.query("SELECT d.id,d.user_id,u.username,u.email,d.amount_cents,d.bank_code,d.sender_name,d.transfer_reference,d.created_at FROM timroyal_deposit_requests d JOIN timroyal_users u ON u.id=d.user_id WHERE d.status='pending' ORDER BY d.created_at LIMIT 100");
+      const r=await pool.query("SELECT d.id,d.user_id,u.username,u.email,d.amount_cents,d.bank_code,d.sender_name,d.transfer_reference,d.created_at,(d.receipt_data IS NOT NULL) AS has_receipt FROM timroyal_deposit_requests d JOIN timroyal_users u ON u.id=d.user_id WHERE d.status='pending' ORDER BY d.created_at LIMIT 100");
       return json(res,200,{requests:r.rows});
     }
     if(req.method==="POST"&&url.pathname==="/api/admin/deposits/approve") {
