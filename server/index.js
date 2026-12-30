@@ -25,6 +25,7 @@ async function ensureSchema() {
       dial_code VARCHAR(8) NOT NULL,
       phone_digits VARCHAR(18) NOT NULL,
       phone_key VARCHAR(64) NOT NULL UNIQUE,
+      username VARCHAR(20),
       password_hash TEXT NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       last_login_at TIMESTAMPTZ
@@ -36,6 +37,8 @@ async function ensureSchema() {
       expires_at TIMESTAMPTZ NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE timroyal_users ADD COLUMN IF NOT EXISTS username VARCHAR(20);
+    CREATE UNIQUE INDEX IF NOT EXISTS timroyal_users_username_unique ON timroyal_users(LOWER(username)) WHERE username IS NOT NULL;
     CREATE INDEX IF NOT EXISTS timroyal_sessions_expiry_idx ON timroyal_sessions(expires_at);
   `);
   await schemaReady;
@@ -92,7 +95,7 @@ async function createSession(userId,res) {
 async function currentUser(req) {
   const token=cookies(req).tr_session;
   if(!token) return null;
-  const result=await pool.query("SELECT u.id,u.country_code,u.dial_code,u.phone_digits,u.created_at FROM timroyal_sessions s JOIN timroyal_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>NOW()",[tokenHash(token)]);
+  const result=await pool.query("SELECT u.id,u.country_code,u.dial_code,u.phone_digits,u.username,u.created_at FROM timroyal_sessions s JOIN timroyal_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>NOW()",[tokenHash(token)]);
   return result.rows[0] || null;
 }
 async function api(req,res,url) {
@@ -100,7 +103,7 @@ async function api(req,res,url) {
   if(!pool) return json(res,503,{error:"El acceso de cuentas todavía no está conectado a la base de datos."});
   try { await ensureSchema(); } catch(e) { console.error("DB init:",e.message); return json(res,503,{error:"No se pudo preparar la base de datos. Revisa la conexión del servicio."}); }
   if(req.method==="GET" && url.pathname==="/api/me") {
-    const user=await currentUser(req); return json(res,200,{authenticated:!!user,user:user?{id:user.id,countryCode:user.country_code,phone:user.phone_digits,createdAt:user.created_at}:null});
+    const user=await currentUser(req); return json(res,200,{authenticated:!!user,user:user?{id:user.id,username:user.username,countryCode:user.country_code,phone:user.phone_digits,createdAt:user.created_at}:null});
   }
   if(req.method==="POST" && ["/api/register","/api/login"].includes(url.pathname)) {
     if(!rateLimit(req,res)) return;
@@ -111,12 +114,14 @@ async function api(req,res,url) {
     if(password.length<8 || password.length>72) return json(res,400,{error:"La contraseña debe tener entre 8 y 72 caracteres."});
     let identity; try { identity=validateIdentity(data); } catch(e) { return json(res,400,{error:e.message}); }
     if(url.pathname==="/api/register") {
+      const username=String(data.username||"").trim();
+      if(!/^[A-Za-z0-9_]{3,20}$/.test(username)) return json(res,400,{error:"El nombre de usuario debe tener entre 3 y 20 caracteres: letras, números o guion bajo."});
       const hashed=await hashPassword(password);
       try {
-        const result=await pool.query("INSERT INTO timroyal_users(country_code,dial_code,phone_digits,phone_key,password_hash,last_login_at) VALUES($1,$2,$3,$4,$5,NOW()) RETURNING id,country_code,phone_digits,created_at",[identity.country,identity.dial,identity.digits,identity.key,hashed]);
+        const result=await pool.query("INSERT INTO timroyal_users(country_code,dial_code,phone_digits,phone_key,username,password_hash,last_login_at) VALUES($1,$2,$3,$4,$5,$6,NOW()) RETURNING id,country_code,phone_digits,username,created_at",[identity.country,identity.dial,identity.digits,identity.key,username,hashed]);
         await createSession(result.rows[0].id,res);
-        return json(res,201,{ok:true,user:{id:result.rows[0].id,countryCode:identity.country,phone:identity.digits,createdAt:result.rows[0].created_at}});
-      } catch(e) { if(e.code==="23505") return json(res,409,{error:"Ya existe una cuenta con ese país y número. Inicia sesión."}); throw e; }
+        return json(res,201,{ok:true,user:{id:result.rows[0].id,username:result.rows[0].username,countryCode:identity.country,phone:identity.digits,createdAt:result.rows[0].created_at}});
+      } catch(e) { if(e.code==="23505") return json(res,409,{error:e.constraint==="timroyal_users_username_unique"?"Ese nombre de usuario ya está ocupado. Elige otro.":"Ya existe una cuenta con ese país y número. Inicia sesión."}); throw e; }
     }
     const result=await pool.query("SELECT id,password_hash,country_code,phone_digits,created_at FROM timroyal_users WHERE phone_key=$1",[identity.key]);
     if(!result.rows[0] || !(await verifyPassword(password,result.rows[0].password_hash))) return json(res,401,{error:"País, número o contraseña incorrectos."});
