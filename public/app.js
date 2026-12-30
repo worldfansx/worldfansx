@@ -47,6 +47,7 @@ fetch("/api/me",{credentials:"same-origin"}).then(r=>r.json()).then(data=>{if(da
 
 const depositModal=$("#depositModal"),depositForm=$("#depositForm");
 function money(cents){return "$"+(Number(cents||0)/100).toFixed(2);}
+function readReceipt(){const file=$("#depositReceipt")?.files?.[0];if(!file)return Promise.resolve(null);if(file.size>3*1024*1024)return Promise.reject(new Error("El comprobante no puede superar 3 MB."));return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("No se pudo leer el comprobante."));reader.readAsDataURL(file);});}
 async function loadWallet(){
  if(!currentUser)return;
  try{
@@ -63,10 +64,10 @@ depositForm?.addEventListener("submit",async e=>{
  e.preventDefault();if(!currentUser){showToast("Inicia sesión primero.");return;}
  const btn=$("#depositSubmit"),feedback=$("#depositFeedback");btn.disabled=true;btn.textContent="Enviando…";
  try{
-  const r=await fetch("/api/deposits",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({amount:$("#depositAmount").value,bank:$("#depositBank").value,senderName:$("#senderName").value,reference:$("#transferReference").value})});
+  const r=await fetch("/api/deposits",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({amount:$("#depositAmount").value,bank:$("#depositBank").value,senderName:$("#senderName").value,reference:$("#transferReference").value,receiptData:await readReceipt(),receiptName:$("#depositReceipt").files[0]?.name||""})});
   const d=await r.json();if(!r.ok){feedback.textContent=d.error||"No se pudo enviar.";return;}
   feedback.textContent=d.message;depositForm.reset();await loadWallet();showToast("Solicitud enviada.");
- }catch{feedback.textContent="No se pudo conectar. Inténtalo de nuevo.";}
+ }catch(err){feedback.textContent=err.message||"No se pudo conectar. Inténtalo de nuevo.";}
  finally{btn.disabled=false;btn.textContent="Enviar solicitud";}
 });
 const baseRenderUser=renderUser;
