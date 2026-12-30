@@ -16,7 +16,7 @@ function renderUser(user){
  if(user){
   actions.innerHTML='<span class="outline" id="signedInLabel">@'+(user.username||user.phone)+'</span><button class="primary" id="logoutBtn">Cerrar sesión</button>';
   $("#logoutBtn").addEventListener("click",logout);
-  const balance=$(".balance-bar");balance.innerHTML='<div><small>SESIÓN INICIADA</small><strong>Bienvenido, @'+(user.username||user.phone)+'</strong></div><div class="demo-tag">CUENTA DE PRUEBA · SIN APUESTAS</div>';
+  const wallet=$(".wallet-panel");if(wallet){const greeting=wallet.querySelector(".wallet-greeting");if(greeting)greeting.textContent="Sesión iniciada: @"+(user.username||user.phone);}
  } else {
   actions.innerHTML='<button class="outline" id="loginBtn">♟ Iniciar Sesión</button><button class="primary" id="registerBtn">♟ Registrarse</button>';
   $("#loginBtn").addEventListener("click",()=>openModal("login"));
