@@ -11,6 +11,7 @@ const scrypt = promisify(scryptCallback);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.PGSSL === "true" ? { rejectUnauthorized: false } : undefined, max: 5 }) : null;
 const SESSION_SECRET = process.env.SESSION_SECRET || "";
+const ADMIN_TOKEN = process.env.TIMROYAL_ADMIN_TOKEN || "";
 const SESSION_DAYS = 30;
 const mime = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".svg":"image/svg+xml" };
 let schemaReady;
@@ -67,6 +68,14 @@ async function ensureSchema() {
       settled_at TIMESTAMPTZ
     );
     CREATE INDEX IF NOT EXISTS timroyal_wallet_transactions_user_created_idx ON timroyal_wallet_transactions(user_id,created_at DESC);
+    CREATE TABLE IF NOT EXISTS timroyal_deposit_requests (
+      id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES timroyal_users(id) ON DELETE RESTRICT,
+      amount_cents BIGINT NOT NULL CHECK (amount_cents BETWEEN 100 AND 100000000),
+      bank_code VARCHAR(40) NOT NULL, sender_name VARCHAR(120) NOT NULL, transfer_reference VARCHAR(100) NOT NULL,
+      status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+      reviewed_by VARCHAR(120), reviewed_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS timroyal_deposit_requests_status_idx ON timroyal_deposit_requests(status,created_at DESC);
     CREATE TABLE IF NOT EXISTS timroyal_payment_methods (
       code VARCHAR(40) PRIMARY KEY,
       display_name VARCHAR(80) NOT NULL,
@@ -165,6 +174,7 @@ async function api(req,res,url) {
       const hashed=await hashPassword(password);
       try {
         const result=await pool.query("INSERT INTO timroyal_users(country_code,dial_code,phone_digits,phone_key,username,email,password_hash,last_login_at) VALUES($1,$2,$3,$4,$5,$6,$7,NOW()) RETURNING id,country_code,phone_digits,username,email,created_at",[identity.country,identity.dial,identity.digits,identity.key,username,email,hashed]);
+        await pool.query("INSERT INTO timroyal_wallets(user_id) VALUES($1) ON CONFLICT(user_id) DO NOTHING",[result.rows[0].id]);
         await createSession(result.rows[0].id,res);
         return json(res,201,{ok:true,user:{id:result.rows[0].id,username:result.rows[0].username,email:result.rows[0].email,countryCode:identity.country,phone:identity.digits,createdAt:result.rows[0].created_at}});
       } catch(e) { if(e.code==="23505") return json(res,409,{error:e.constraint==="timroyal_users_username_unique"?"Ese nombre de usuario ya está ocupado. Elige otro.":e.constraint==="timroyal_users_email_unique"?"Ese correo electrónico ya está registrado. Usa otro correo o inicia sesión.":"Ya existe una cuenta con ese país y número. Inicia sesión."}); throw e; }
@@ -175,6 +185,48 @@ async function api(req,res,url) {
     await createSession(result.rows[0].id,res);
     return json(res,200,{ok:true,user:{id:result.rows[0].id,username:result.rows[0].username,email:result.rows[0].email,countryCode:identity.country,phone:identity.digits,createdAt:result.rows[0].created_at}});
   }
+
+  if(req.method==="GET" && url.pathname==="/api/wallet") {
+    const user=await currentUser(req); if(!user) return json(res,401,{error:"Inicia sesión para ver tu billetera."});
+    await pool.query("INSERT INTO timroyal_wallets(user_id) VALUES($1) ON CONFLICT(user_id) DO NOTHING",[user.id]);
+    const [w,rs]=await Promise.all([pool.query("SELECT balance_cents,currency FROM timroyal_wallets WHERE user_id=$1",[user.id]),pool.query("SELECT id,amount_cents,bank_code,status,created_at FROM timroyal_deposit_requests WHERE user_id=$1 ORDER BY created_at DESC LIMIT 10",[user.id])]);
+    return json(res,200,{wallet:w.rows[0],requests:rs.rows});
+  }
+  if(req.method==="POST" && url.pathname==="/api/deposits") {
+    const user=await currentUser(req); if(!user) return json(res,401,{error:"Inicia sesión para solicitar una recarga."});
+    let d;try{d=await body(req);}catch{return json(res,400,{error:"Solicitud inválida."});}
+    const amount=Number(d.amount), cents=Math.round(amount*100), bank=String(d.bank||""), sender=String(d.senderName||"").trim(), reference=String(d.reference||"").trim();
+    if(!Number.isFinite(amount)||cents<100||cents>100000000||Math.abs(amount*100-cents)>0.001) return json(res,400,{error:"El importe debe estar entre US$1.00 y US$1,000,000.00."});
+    if(!["bank_transfer","banreservas","popular","bhd","qik"].includes(bank)||sender.length<3||sender.length>120||reference.length<6||reference.length>100) return json(res,400,{error:"Completa banco, titular y referencia de transferencia."});
+    const r=await pool.query("INSERT INTO timroyal_deposit_requests(user_id,amount_cents,bank_code,sender_name,transfer_reference) VALUES($1,$2,$3,$4,$5) RETURNING id,amount_cents,status,created_at",[user.id,cents,bank,sender,reference]);
+    return json(res,201,{ok:true,request:r.rows[0],message:"Solicitud recibida. El saldo no se acredita hasta verificar el ingreso real."});
+  }
+  if(url.pathname==="/api/admin/deposits" || url.pathname==="/api/admin/deposits/approve") {
+    const supplied=String(req.headers.authorization||"").replace(/^Bearer /i,"");
+    if(!ADMIN_TOKEN||supplied.length!==ADMIN_TOKEN.length||!timingSafeEqual(Buffer.from(supplied),Buffer.from(ADMIN_TOKEN))) return json(res,401,{error:"Acceso administrativo no autorizado."});
+    if(req.method==="GET"&&url.pathname==="/api/admin/deposits") {
+      const r=await pool.query("SELECT d.id,d.user_id,u.username,u.email,d.amount_cents,d.bank_code,d.sender_name,d.transfer_reference,d.created_at FROM timroyal_deposit_requests d JOIN timroyal_users u ON u.id=d.user_id WHERE d.status='pending' ORDER BY d.created_at LIMIT 100");
+      return json(res,200,{requests:r.rows});
+    }
+    if(req.method==="POST"&&url.pathname==="/api/admin/deposits/approve") {
+      let d;try{d=await body(req);}catch{return json(res,400,{error:"Solicitud inválida."});}
+      const id=Number(d.id);if(!Number.isSafeInteger(id)||id<1)return json(res,400,{error:"ID inválido."});
+      const c=await pool.connect();
+      try{
+        await c.query("BEGIN");
+        const q=await c.query("SELECT * FROM timroyal_deposit_requests WHERE id=$1 FOR UPDATE",[id]);
+        if(!q.rows[0]||q.rows[0].status!=="pending"){await c.query("ROLLBACK");return json(res,409,{error:"La solicitud ya fue revisada o no existe."});}
+        const dep=q.rows[0];
+        await c.query("INSERT INTO timroyal_wallets(user_id) VALUES($1) ON CONFLICT(user_id) DO NOTHING",[dep.user_id]);
+        await c.query("UPDATE timroyal_wallets SET balance_cents=balance_cents+$2,updated_at=NOW() WHERE user_id=$1",[dep.user_id,dep.amount_cents]);
+        await c.query("INSERT INTO timroyal_wallet_transactions(user_id,transaction_type,status,amount_cents,idempotency_key,provider,provider_reference,description,metadata,settled_at) VALUES($1,'deposit','completed',$2,$3,$4,$5,'Recarga confirmada manualmente',$6,NOW())",[dep.user_id,dep.amount_cents,"deposit-request:"+dep.id,dep.bank_code,dep.transfer_reference,{reviewedBy:"authorized_employee"}]);
+        await c.query("UPDATE timroyal_deposit_requests SET status='approved',reviewed_by='authorized_employee',reviewed_at=NOW() WHERE id=$1",[id]);
+        await c.query("COMMIT");return json(res,200,{ok:true,message:"Recarga confirmada y saldo acreditado."});
+      }catch(e){await c.query("ROLLBACK");throw e;}finally{c.release();}
+    }
+    return json(res,405,{error:"Método no permitido."});
+  }
+
   if(req.method==="POST" && url.pathname==="/api/logout") {
     const token=cookies(req).tr_session;
     if(token) await pool.query("DELETE FROM timroyal_sessions WHERE token_hash=$1",[tokenHash(token)]);
