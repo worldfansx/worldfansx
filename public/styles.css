@@ -6,3 +6,22 @@
 .phone-form select,.phone-form input{width:100%;padding:13px 12px;border-radius:9px;border:1px solid #8b6829;background:#080504;color:#fff;min-height:46px}
 .phone-form .primary{margin-top:8px;width:100%}
 .phone-feedback{font-size:12px!important;color:#f4d58c!important;line-height:1.5;margin:7px 0 0!important}
+
+.payments-section{padding:0 0 55px}
+.payments-intro{color:#c5b6a6;font-size:13px;max-width:600px;line-height:1.6}
+.payment-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.payment-card{min-height:138px;display:grid;grid-template-columns:54px 1fr;grid-template-rows:1fr auto;align-items:center;gap:7px 13px;padding:17px;border:1px solid #72521f;border-radius:14px;background:linear-gradient(145deg,#1c0c07,#090605)}
+.payment-mark{width:52px;height:52px;grid-row:1/3;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:18px;color:#1a0b05;background:linear-gradient(145deg,#ffe49a,#c38a25);border:1px solid #ffe49a}
+.reserve-mark{background:linear-gradient(145deg,#fff,#d9d9d9);color:#b20c1c}
+.popular-mark{background:linear-gradient(145deg,#fff,#d7e7f8);color:#004b91}
+.bhd-mark{background:linear-gradient(145deg,#fff,#e6e6e6);color:#164c7b;font-size:15px}
+.qik-mark{background:linear-gradient(145deg,#d6fff0,#38c99b);color:#063d30}
+.paypal-mark{background:linear-gradient(145deg,#e6f2ff,#9ec8ff);color:#07539a}
+.zelle-mark{background:linear-gradient(145deg,#f2dcff,#b785df);color:#4d1475}
+.payment-card h3{font:20px Georgia;color:#ffe6a1;margin:0 0 6px}
+.payment-card p{font-size:12px;line-height:1.45;color:#c3b5a6;margin:0}
+.payment-status{grid-column:2;color:#f2d28a;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.payment-status.restricted{color:#ff9b82}
+.payments-note{margin:16px 0 0;padding:14px 16px;border-left:3px solid #c89b3c;background:#160b07;color:#d0bfae;font-size:12px;line-height:1.6}
+@media(max-width:760px){.payment-grid{grid-template-columns:1fr 1fr}.payment-card{grid-template-columns:44px 1fr;padding:13px;gap:8px}.payment-mark{width:42px;height:42px}}
+@media(max-width:460px){.payment-grid{grid-template-columns:1fr}.payment-card{min-height:112px}}
