@@ -213,7 +213,7 @@ async function api(req,res,url) {
     const r=await pool.query("INSERT INTO timroyal_deposit_requests(user_id,amount_cents,bank_code,sender_name,transfer_reference,receipt_data,receipt_mime,receipt_name) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,amount_cents,status,created_at",[user.id,cents,bank,sender,reference,receipt,receiptMime,receiptName]);
     return json(res,201,{ok:true,request:r.rows[0],message:"Solicitud recibida. El saldo no se acredita hasta verificar el ingreso real."});
   }
-  if(req.method==="GET" && /^\/api\/admin\/deposits\/\\d+\/receipt$/.test(url.pathname)) {
+  if(req.method==="GET" && /^\/api\/admin\/deposits\/\d+\/receipt$/.test(url.pathname)) {
     const supplied=String(req.headers.authorization||"").replace(/^Bearer /i,"");
     if(!ADMIN_TOKEN||supplied.length!==ADMIN_TOKEN.length||!timingSafeEqual(Buffer.from(supplied),Buffer.from(ADMIN_TOKEN))) return json(res,401,{error:"Acceso administrativo no autorizado."});
     const id=Number(url.pathname.split("/")[4]);
