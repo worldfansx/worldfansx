@@ -43,6 +43,47 @@ async function ensureSchema() {
     CREATE UNIQUE INDEX IF NOT EXISTS timroyal_users_email_unique ON timroyal_users(LOWER(email)) WHERE email IS NOT NULL;
     CREATE UNIQUE INDEX IF NOT EXISTS timroyal_users_username_unique ON timroyal_users(LOWER(username)) WHERE username IS NOT NULL;
     CREATE INDEX IF NOT EXISTS timroyal_sessions_expiry_idx ON timroyal_sessions(expires_at);
+    CREATE TABLE IF NOT EXISTS timroyal_wallets (
+      id BIGSERIAL PRIMARY KEY,
+      user_id BIGINT NOT NULL UNIQUE REFERENCES timroyal_users(id) ON DELETE RESTRICT,
+      currency CHAR(3) NOT NULL DEFAULT 'USD' CHECK (currency='USD'),
+      balance_cents BIGINT NOT NULL DEFAULT 0 CHECK (balance_cents >= 0),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS timroyal_wallet_transactions (
+      id BIGSERIAL PRIMARY KEY,
+      user_id BIGINT NOT NULL REFERENCES timroyal_users(id) ON DELETE RESTRICT,
+      currency CHAR(3) NOT NULL DEFAULT 'USD' CHECK (currency='USD'),
+      transaction_type VARCHAR(24) NOT NULL CHECK (transaction_type IN ('deposit','withdrawal','wager','win','refund','adjustment')),
+      status VARCHAR(20) NOT NULL CHECK (status IN ('pending','authorized','completed','failed','cancelled','reversed')),
+      amount_cents BIGINT NOT NULL CHECK (amount_cents > 0),
+      idempotency_key VARCHAR(128) NOT NULL UNIQUE,
+      provider VARCHAR(40),
+      provider_reference VARCHAR(160),
+      description TEXT,
+      metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      settled_at TIMESTAMPTZ
+    );
+    CREATE INDEX IF NOT EXISTS timroyal_wallet_transactions_user_created_idx ON timroyal_wallet_transactions(user_id,created_at DESC);
+    CREATE TABLE IF NOT EXISTS timroyal_payment_methods (
+      code VARCHAR(40) PRIMARY KEY,
+      display_name VARCHAR(80) NOT NULL,
+      currency CHAR(3) NOT NULL DEFAULT 'USD' CHECK (currency='USD'),
+      enabled BOOLEAN NOT NULL DEFAULT FALSE,
+      provider_connected BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    INSERT INTO timroyal_payment_methods(code,display_name) VALUES
+      ('bank_transfer','Transferencia bancaria'),
+      ('banreservas','Banreservas'),
+      ('popular','Banco Popular'),
+      ('bhd','Banco BHD'),
+      ('qik','Qik'),
+      ('paypal','PayPal'),
+      ('zelle','Zelle')
+    ON CONFLICT (code) DO NOTHING;
   `);
   await schemaReady;
 }
