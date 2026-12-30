@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090504"><meta name="description" content="TIMROYAL Royal Gaming Club. Experiencia de juegos de demostración."><title>TIMROYAL | Royal Gaming Club</title><link rel="stylesheet" href="/styles.css"></head>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090504"><meta name="description" content="TIMROYAL Royal Gaming Club. Experiencia de juegos de demostración."><title>TIMROYAL | Royal Gaming Club</title><link rel="stylesheet" href="/styles.css?v=phone-country-1"></head>
 <body><div class="top-glow"></div>
 <header class="site-head"><a class="brand" href="#inicio" aria-label="TIMROYAL inicio"><span class="crown">♛</span><span class="wordmark">TIMROYAL</span><span class="tagline">ROYAL GAMING CLUB</span></a><div class="head-actions"><button class="outline" id="loginBtn">♟ Iniciar Sesión</button><button class="primary" id="registerBtn">♟ Registrarse</button></div></header>
 <nav class="nav"><a class="active" href="#inicio">⌂ <span>Inicio</span></a><a href="#juegos">🎮 <span>Juegos</span></a><a href="#perfil">🏆 <span>Mi Perfil</span></a><a href="#promos">🎁 <span>Promociones</span></a><a href="#ayuda">ⓘ <span>Ayuda</span></a><a href="#configuracion">⚙ <span>Configuración</span></a></nav>
@@ -10,4 +10,31 @@
 <section id="promos" class="promo"><div><p class="eyebrow">THE ROYAL EXPERIENCE</p><h2>Una experiencia de juego transparente y responsable.</h2><p>Una experiencia de entretenimiento con transparencia y juego responsable.</p></div><div class="promo-crown">♛</div></section>
 <section class="info-grid"><article id="perfil"><span>♙</span><h3>Mi perfil</h3><p>El registro de jugadores y la cuenta de juego se habilitarán cuando estén listos los controles de identidad, edad y seguridad.</p><strong>En preparación</strong></article><article id="ayuda"><span>ⓘ</span><h3>Ayuda</h3><p>Esta versión es una demostración. No procesa pagos ni entrega premios monetarios.</p><a href="mailto:soporte@timroyal.example">Contactar soporte</a></article><article id="configuracion"><span>⚙</span><h3>Configuración</h3><p>Respeta tus límites. Puedes salir y reiniciar los créditos demo.</p><span>Funciones de cuenta en preparación.</span></article></section>
 <footer><div class="footer-brand">♛ TIMROYAL</div><p>Solo para mayores de 18 años. No se aceptan apuestas ni depósitos en esta versión.</p><p>Las apuestas con dinero real permanecerán deshabilitadas hasta obtener las autorizaciones, certificaciones y controles exigidos por la normativa aplicable.</p><small>© 2026 TIMROYAL · Royal Gaming Club</small></footer></main>
-<div class="modal hidden" id="accessModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button class="close" id="closeModal" aria-label="Cerrar">×</button><div class="modal-crown">♛</div><h2 id="modalTitle">Acceso TIMROYAL</h2><p>El registro y las apuestas están temporalmente deshabilitados. Estamos preparando los controles legales, técnicos y de protección al jugador.</p><button class="primary" id="demoContinue">Entendido</button></div></div><div class="toast" id="toast" role="status"></div><script src="/app.js" defer></script></body></html>
+<div class="modal hidden" id="accessModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button class="close" id="closeModal" aria-label="Cerrar">×</button><div class="modal-crown">♛</div><h2 id="modalTitle">Acceso TIMROYAL</h2><p>Selecciona tu país e introduce tu número de teléfono para preparar el acceso a tu cuenta.</p>
+<form id="phoneAccessForm" class="phone-form">
+<label for="countryCode">País</label>
+<select id="countryCode" required>
+<option value="+1" data-country="DO" selected>🇩🇴 República Dominicana (+1)</option>
+<option value="+1" data-country="US">🇺🇸 Estados Unidos (+1)</option>
+<option value="+1" data-country="CA">🇨🇦 Canadá (+1)</option>
+<option value="+1" data-country="PR">🇵🇷 Puerto Rico (+1)</option>
+<option value="+509" data-country="HT">🇭🇹 Haití (+509)</option>
+<option value="+52" data-country="MX">🇲🇽 México (+52)</option>
+<option value="+57" data-country="CO">🇨🇴 Colombia (+57)</option>
+<option value="+58" data-country="VE">🇻🇪 Venezuela (+58)</option>
+<option value="+55" data-country="BR">🇧🇷 Brasil (+55)</option>
+<option value="+54" data-country="AR">🇦🇷 Argentina (+54)</option>
+<option value="+56" data-country="CL">🇨🇱 Chile (+56)</option>
+<option value="+51" data-country="PE">🇵🇪 Perú (+51)</option>
+<option value="+34" data-country="ES">🇪🇸 España (+34)</option>
+<option value="+44" data-country="GB">🇬🇧 Reino Unido (+44)</option>
+<option value="+33" data-country="FR">🇫🇷 Francia (+33)</option>
+<option value="+49" data-country="DE">🇩🇪 Alemania (+49)</option>
+<option value="+39" data-country="IT">🇮🇹 Italia (+39)</option>
+<option value="+81" data-country="JP">🇯🇵 Japón (+81)</option>
+</select>
+<label for="phoneNumber">Número de teléfono</label>
+<input id="phoneNumber" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="809 000 0000" minlength="6" maxlength="18" required>
+<button class="primary" type="submit">Continuar con mi número</button>
+<p id="phoneFeedback" class="phone-feedback" aria-live="polite">La verificación por SMS se conectará en el siguiente paso. No se enviará ningún código todavía.</p>
+</form></div></div><div class="toast" id="toast" role="status"></div><script src="/app.js?v=phone-country-1" defer></script></body></html>
